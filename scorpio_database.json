@@ -132143,5 +132143,29 @@
         "data": "2026-12-09",
         "categoria": "KARAOKE",
         "song_id": "611752105047454393"
+    },
+    {
+        "titolo": "Bonasera Signò",
+        "artista": "Rocco Hunt & Clementino",
+        "copiaTesto": "Bonasera Signò [Rocco‍ Hunt & Cleme‍ntino * SC *]",
+        "data": "2026-12-10",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047463776"
+    },
+    {
+        "titolo": "Lu cardillo",
+        "artista": "24 Grana",
+        "copiaTesto": "Lu cardillo [24 G‍rana * SCORPIO EDITION *]",
+        "data": "2026-12-10",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047463777"
+    },
+    {
+        "titolo": "Agua y Mezcal",
+        "artista": "Guitarricadelafuente",
+        "copiaTesto": "Agua y Mezcal [Guitarrica‍delafuente * SCORPIO *]",
+        "data": "2026-12-10",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047463792"
     }
 ]
