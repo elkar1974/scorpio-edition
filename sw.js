@@ -1,4 +1,4 @@
-const CACHE_NAME = 'scorpio-edition-cache-v78';
+const CACHE_NAME = 'scorpio-edition-cache-v79';
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
