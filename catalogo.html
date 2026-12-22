@@ -543,6 +543,10 @@
             window.location.replace('index.html');
         }
 
+        // Il database parte subito, senza aspettare immagini e video
+        const databaseInArrivo = fetch('scorpio_database.json');
+        databaseInArrivo.catch(() => {});
+
         window.cambiaPagina = function(idPagina, tastoCliccato) {
             document.querySelectorAll('.pagina').forEach(pag => pag.classList.remove('attiva'));
             document.getElementById(idPagina).classList.add('attiva');
@@ -617,7 +621,7 @@
 
         async function caricaDatabase() {
             try {
-                const response = await fetch('scorpio_database.json');
+                const response = await databaseInArrivo;
                 
                 if (!response.ok) {
                     throw new Error("File scorpio_database.json non trovato.");
