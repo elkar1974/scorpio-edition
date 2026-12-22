@@ -212,7 +212,7 @@
             50% { transform: scale(1.15); color: #ffffff; text-shadow: 0 0 10px #ffcc00; }
             100% { transform: scale(1); }
         }
-        .pop-anim { animation: pop-text 0.3s ease-out; display: inline-block; }
+        .pop-anim { animation: pop-text 0.3s ease-out; }
 
         .install-app-btn {
             background: linear-gradient(135deg, #111, #222);
@@ -259,8 +259,9 @@
         .ios-install-popup svg { width: 20px; height: 20px; fill: #ffcc00; vertical-align: middle; }
 
         @media (max-width: 600px) {
-            .navbar-fissa { height: 55px; justify-content: flex-start; padding: 0 10px; }
-            .navbar-fissa button { font-size: 0.85em; padding: 8px 5px; }
+            .navbar-fissa { height: 55px; justify-content: space-between; gap: 2px; padding: 0 6px; }
+            .navbar-fissa button { font-size: clamp(9.5px, 3.05vw, 13.6px); letter-spacing: 0; padding: 8px 4px; }
+            .toast-notifica { white-space: normal; width: max-content; max-width: 88vw; text-align: center; box-sizing: border-box; }
             .sticky-header { top: 57px; padding: 10px 0; margin-bottom: 10px; } 
             .search-box { padding: 12px 45px 12px 12px; margin-top: 5px; }
             
@@ -353,24 +354,6 @@
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
-        .box-richiesta input, .box-richiesta textarea {
-            width: 100%;
-            padding: 10px 12px;
-            background: #111;
-            border: 1px solid #444;
-            border-radius: 6px;
-            color: #fff;
-            font-family: inherit;
-            font-size: 0.95em;
-            margin-bottom: 15px;
-            box-sizing: border-box;
-            outline: none;
-            transition: border-color 0.2s, box-shadow 0.2s;
-        }
-        .box-richiesta input:focus, .box-richiesta textarea:focus {
-            border-color: #ffcc00;
-            box-shadow: 0 0 8px rgba(255, 204, 0, 0.4);
-        }
         .btn-invia-richiesta {
             width: 100%;
             background: linear-gradient(135deg, #ffcc00, #ffaa00);
@@ -387,27 +370,57 @@
             transition: transform 0.2s, filter 0.2s;
         }
         .btn-invia-richiesta:active { transform: scale(0.97); }
-        .richiesta-esito {
-            display: none;
-            text-align: center;
-            padding: 12px;
+        .box-richiesta input {
+            width: 100%;
+            padding: 13px 12px;
+            background: #111;
+            border: 1px solid #444;
             border-radius: 6px;
-            font-size: 0.9em;
-            font-weight: bold;
-            margin-top: 10px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 16px;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+            outline: none;
         }
-        .richiesta-esito.ok {
-            background: rgba(37, 211, 102, 0.15);
-            border: 1px solid #25D366;
-            color: #25D366;
-            display: block;
+        .box-richiesta input:focus {
+            border-color: #ffcc00;
+            box-shadow: 0 0 8px rgba(255, 204, 0, 0.4);
         }
-        .richiesta-esito.err {
-            background: rgba(255, 68, 68, 0.15);
-            border: 1px solid #ff4444;
-            color: #ff4444;
-            display: block;
-        }
+        .box-richiesta input.manca { border-color: #ff4444; box-shadow: 0 0 8px rgba(255, 68, 68, 0.5); margin-bottom: 6px; }
+        .pagina p.ric-avviso { display: none; color: #ff8080; font-weight: bold; font-size: 0.9em; margin: 0 0 15px; }
+        .pagina input.manca + p.ric-avviso { display: block; }
+        .pagina p.ric-sotto { text-align: center; color: #ccc; margin: -6px 0 0; }
+        .ric-suggerimenti { display: none; background: #1c1c1c; border: 1px solid #ffcc00; border-radius: 8px; margin: -8px 0 15px; overflow: hidden; }
+        .ric-suggerimenti button { display: block; width: 100%; padding: 12px; background: none; border: none; border-bottom: 1px solid #333; color: #eee; font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+        .ric-suggerimenti button:last-child { border-bottom: none; }
+        .btn-invia-richiesta.spento { background: #3a3a3a; color: #9a9a9a; box-shadow: none; }
+        .ric-esito { display: none; border-radius: 10px; padding: 16px; margin: 20px auto; max-width: 450px; box-sizing: border-box; text-align: center; font-weight: bold; line-height: 1.45; overflow-wrap: anywhere; }
+        .ric-esito.ok { display: block; background: rgba(37, 211, 102, 0.14); border: 1px solid #25D366; color: #5be38d; }
+        .ric-esito.err { display: block; background: rgba(255, 68, 68, 0.15); border: 1px solid #ff4444; color: #ff8080; }
+        .ric-esito > span { display: block; color: #fff; }
+        .ric-esito small { display: block; color: #cfead8; font-weight: normal; font-size: 0.9em; margin-top: 4px; }
+        .ric-esito .track-item { text-align: left; margin: 12px 0 0; }
+        .ric-link { background: none; border: none; color: #ffcc00; font: inherit; text-decoration: underline; cursor: pointer; padding: 10px; margin-top: 6px; }
+        .pagina h3.ric-titolo-lista { font-size: 1.15em; margin: 30px 0 14px; }
+        .riquadro-vuoto { margin: 22px 0; padding: 26px 18px; text-align: center; background: rgba(20, 20, 20, 0.9); border: 1px solid #333; border-radius: 14px; }
+        .riquadro-vuoto .frase { font-size: 1.25em; font-weight: 800; color: #fff; line-height: 1.35; margin: 0 0 6px; overflow-wrap: anywhere; }
+        .riquadro-vuoto .frase b { color: #ffcc00; display: block; }
+        .riquadro-vuoto p { color: #bbb; font-size: 0.95em; margin: 0 0 18px; }
+        .riquadro-vuoto p:last-child { margin: 16px 0 0; color: #999; font-size: 0.85em; }
+        @keyframes invito { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 204, 0, 0.45); } 50% { box-shadow: 0 0 0 9px rgba(255, 204, 0, 0.08), 0 0 26px rgba(255, 204, 0, 0.5); } }
+        .btn-grande { display: block; width: 100%; box-sizing: border-box; border: none; border-radius: 12px; padding: 18px 12px; background: linear-gradient(135deg, #ffcc00, #ffaa00); color: #000; font: 800 1.05em 'Montserrat', sans-serif; line-height: 1.3; text-transform: uppercase; cursor: pointer; animation: invito 1.8s ease-in-out infinite; }
+        .riga-chiedi { text-align: center; color: #bbb; padding: 14px 0 6px; font-size: 0.95em; }
+        .avviso-arrivata { display: none; position: fixed; top: 66px; left: 12px; right: 12px; max-width: 460px; margin: auto; z-index: 1500; background: #141414; border: 2px solid #ffcc00; border-radius: 14px; padding: 16px 14px 6px; box-shadow: 0 10px 34px rgba(0, 0, 0, 0.9), 0 0 18px rgba(255, 204, 0, 0.35); box-sizing: border-box; max-height: 70vh; overflow-y: auto; }
+        .avviso-arrivata strong { display: block; color: #ffcc00; font-weight: 800; padding-right: 40px; margin-bottom: 12px; }
+        .avviso-arrivata .chiudi { position: absolute; top: 6px; right: 6px; width: 40px; height: 40px; background: none; border: none; color: #ffcc00; font-size: 1.2em; cursor: pointer; }
+        .avviso-ruota { display: none; position: fixed; inset: 0; z-index: 5000; background: #000; color: #ffcc00; flex-direction: column; align-items: center; justify-content: center; gap: 14px; font-weight: 800; font-size: 1.1em; text-align: center; padding: 20px; box-sizing: border-box; }
+        .avviso-ruota.visibile { display: flex; }
+        .avviso-ruota b { font-size: 3em; line-height: 1; }
+        .btn-grande, .btn-invia-richiesta, .ric-suggerimenti button { -webkit-tap-highlight-color: transparent; }
+        body:has(#catalogo.attiva .btn-grande) .copy-counter-widget { display: none; }
+        .riga-forse { margin: 22px 0 0; text-align: center; color: #ddd; }
+        .riga-forse button { display: block; width: 100%; margin-top: 10px; padding: 14px; background: rgba(255, 204, 0, 0.1); border: 2px solid #ffcc00; border-radius: 12px; color: #ffcc00; font: 800 1.15em 'Montserrat', sans-serif; text-transform: capitalize; cursor: pointer; overflow-wrap: anywhere; }
 .box-highlight {
             background: linear-gradient(135deg, rgba(255, 45, 85, 0.1), rgba(217, 4, 41, 0.1));
             border: 2px solid #ff2d55;
@@ -439,7 +452,7 @@
         <button id="btn1" onclick="window.cambiaPagina('menu1', this)">Home</button>
         <button id="btn2" onclick="window.cambiaPagina('menu2', this)">Video Guida</button>
         <button id="btn3" class="attivo" onclick="window.cambiaPagina('catalogo', this)">Catalogo</button>
-        <button id="btn5" onclick="window.cambiaPagina('menu5', this)">Contatti</button>
+        <button id="btn5" onclick="window.cambiaPagina('menu5', this)">🎵 Richiedi</button>
     </div>
 
     <div id="menu1" class="pagina">
@@ -473,7 +486,7 @@
             <div id="trackCount" style="text-align: center; color: #ffcc00; font-weight: bold; font-size: 1.1em; margin-bottom: 5px;"></div>
             <div style="display: flex; justify-content: center; margin-bottom: 10px;">
                 <button id="btnInstallApp" class="install-app-btn" onclick="installaApp()">
-                    <svg viewBox="0 0 24 24" style="width: 16px; height: 16px; fill: currentColor;"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg> Installa App
+                    <svg viewBox="0 0 24 24" style="width: 16px; height: 16px; fill: currentColor;"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg> <span id="testoInstallApp">Installa App</span>
                 </button>
             </div>
             
@@ -494,12 +507,29 @@
             </div>
         </div>
         <div id="trackList">
-            <p style="text-align: center; color: #ffcc00;">Caricamento database in corso...</p>
+            <p id="testoCaricamento" style="text-align: center; color: #ffcc00;">Caricamento database in corso...</p>
         </div>
     </div>
     
     <div id="menu5" class="pagina">
-        <div id="contatti-content"></div>
+        <h2 id="ricTitolo" style="margin-bottom: 14px;"></h2>
+        <p id="ricSotto" class="ric-sotto"></p>
+        <div id="ricModulo" class="box-richiesta">
+            <label id="ricEtTitolo" for="reqTitolo"></label>
+            <input type="text" id="reqTitolo" maxlength="100" autocomplete="off" enterkeyhint="next">
+            <p id="ricAvvisoTitolo" class="ric-avviso"></p>
+            <label id="ricEtArtista" for="reqArtista"></label>
+            <input type="text" id="reqArtista" maxlength="100" autocomplete="off" enterkeyhint="send">
+            <p id="ricAvvisoArtista" class="ric-avviso"></p>
+            <div id="ricSuggerimenti" class="ric-suggerimenti"></div>
+            <button type="button" class="btn-invia-richiesta spento" id="btnInviaRichiesta"></button>
+        </div>
+        <div id="ricEsito" class="ric-esito" role="status"></div>
+        <div id="ricArrivate" style="display: none; text-align: center;">
+            <h3 id="ricTitoloLista" class="ric-titolo-lista"></h3>
+            <div id="ricLista"></div>
+            <button type="button" id="ricAltre" class="ric-link"></button>
+        </div>
     </div>
 
     <div id="copyCounterWidget" class="copy-counter-widget">
@@ -510,10 +540,12 @@
 
     <button id="backToTopBtn" onclick="window.scrollToTop()">▲</button>
     <div id="toastNotifica" class="toast-notifica"></div>
+    <div id="avvisoArrivata" class="avviso-arrivata" role="status"></div>
+    <div id="avvisoRuota" class="avviso-ruota"><b>📱</b><span id="avvisoRuotaTesto"></span></div>
     <div id="iosInstallPopup" class="ios-install-popup">
         <span class="close-ios" onclick="document.getElementById('iosInstallPopup').style.display='none'">×</span>
-        <p><strong>Installa Scorpio Edition</strong><br>su iPhone per averla a schermo intero.</p>
-        <p>1. Tocca l'icona Condividi <svg viewBox="0 0 24 24" style="margin-bottom:-5px;"><path d="M16 5l-4-4-4 4h3v9h2V5h3zm-8 4H4v11h16V9h-4v2h2v7H6v-7h2V9z"/></svg><br>2. Scorri e premi <strong>Aggiungi alla schermata Home</strong></p>
+        <p id="iosTesto1"></p>
+        <p><span id="iosTesto2"></span> <svg viewBox="0 0 24 24" style="margin-bottom:-5px;"><path d="M16 5l-4-4-4 4h3v9h2V5h3zm-8 4H4v11h16V9h-4v2h2v7H6v-7h2V9z"/></svg><br><span id="iosTesto3"></span></p>
     </div>
 
     <script>
@@ -533,6 +565,7 @@
             document.querySelectorAll('.navbar-fissa button').forEach(btn => btn.classList.remove('attivo'));
             if(tastoCliccato) tastoCliccato.classList.add('attivo');
             window.scrollTo(0, 0);
+            if (idPagina === 'menu5') caricaArrivate();
         };
 
         let basi = [];
@@ -626,13 +659,14 @@
                 const params = new URLSearchParams(window.location.search);
                 const searchParam = params.get('search') || '';
                 renderTracks(searchParam);
+                controllaMieRichieste();
+                if (elemento('menu5').classList.contains('attiva')) caricaArrivate();
                 
             } catch (error) {
                 console.error("Errore:", error);
                 document.getElementById('trackList').innerHTML = `
                     <div class="messaggio-errore">
-                        Impossibile caricare l'archivio basi (scorpio_database.json).<br><br>
-                        Assicurati che il file sia presente sul server o nella cartella locale.
+                        ${testiRic().db_errore}
                     </div>
                 `;
             }
@@ -788,7 +822,7 @@
             
             const queryPulita = pulisciTesto(query.trim());
             if (queryPulita) {
-                filtrate = filtrate.filter(b => b.stringaRicerca.includes(queryPulita));
+                filtrate = cercaBrani(filtrate, queryPulita);
             }
 
             if (isNewsFilterActive) {
@@ -817,7 +851,7 @@
             countContainer.classList.add('pop-anim');
 
             if(filtrate.length === 0) {
-                list.innerHTML = "<p style='text-align:center; color:#ccc; margin-top:30px;'>Nessuna traccia trovata in questa sezione.</p>";
+                mostraRiquadroVuoto(list, query, queryPulita);
                 basiFiltrateGlobali = [];
                 indiceCaricamento = 0;
                 return;
@@ -879,6 +913,7 @@
             }).join('');
 
             list.insertAdjacentHTML('beforeend', htmlBlocco);
+            if (indiceCaricamento >= basiFiltrateGlobali.length) aggiungiRigaChiedi(list);
         }
 
         window.addEventListener('scroll', () => {
@@ -898,93 +933,349 @@
             }, 2600);
         }
 
-        window.inviaRichiestaBrano = function() {
-            const artista = document.getElementById('reqArtista').value.trim();
-            const titolo = document.getElementById('reqTitolo').value.trim();
-            const paeseSelect = document.getElementById('reqPaese');
-            const paese = paeseSelect ? paeseSelect.options[paeseSelect.selectedIndex].value : 'Italia 🇮🇹';
-            const note = document.getElementById('reqNote').value.trim();
-            const emailUser = document.getElementById('reqEmail').value.trim();
-            const esito = document.getElementById('esitoRichiesta');
+        // ============ RICHIEDI UNA CANZONE ============
+        const INDIRIZZO_RICHIESTE = 'https://script.google.com/macros/s/AKfycbzwlPLgjXdJuuWqEY22ukf8MhQjFGWPneJZqStG3XGp33UCwvSioF1fGaFw7PWXd_9JQQ/exec';
+        const linguaSito = new URLSearchParams(window.location.search).get('lang') || 'it';
+        const testiRic = () => (traduzioni[linguaSito] || traduzioni.it).ric;
+        const elemento = id => document.getElementById(id);
+        const sicuro = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const soloKaraoke = () => basi.filter(b => b.categoria === 'KARAOKE');
 
-            const params = new URLSearchParams(window.location.search);
-            const lang = params.get('lang') || 'it';
+        let mieRichieste = [];
+        try { mieRichieste = JSON.parse(localStorage.getItem('scorpio_richieste') || '[]'); } catch (e) {}
+        function salvaMieRichieste() {
+            try { localStorage.setItem('scorpio_richieste', JSON.stringify(mieRichieste.slice(-50))); } catch (e) {}
+        }
 
-            const dizionarioMessaggi = {
-                it: { 
-                    vuoto: "Compila sia il nome dell'artista che il titolo del brano.", 
-                    okEsito: "Richiesta inviata con successo!", 
-                    okToast: "Richiesta inviata a Maurizio!"
-                },
-                en: { 
-                    vuoto: "Please fill in both the artist name and the song title.", 
-                    okEsito: "Request sent successfully!", 
-                    okToast: "Request sent to Maurizio!"
-                },
-                es: { 
-                    vuoto: "Por favor, completa el nombre del artista y el título.", 
-                    okEsito: "¡Solicitud enviada con éxito!", 
-                    okToast: "¡Solicitud enviada a Maurizio!"
-                },
-                fr: { 
-                    vuoto: "Veuillez remplir le nom de l'artiste et le titre du morceau.", 
-                    okEsito: "Demande envoyée avec succès !", 
-                    okToast: "Demande envoyée à Maurizio !"
-                },
-                de: { 
-                    vuoto: "Bitte fülle Künstlernamen und Songtitel aus.", 
-                    okEsito: "Anfrage erfolgreich gesendet!", 
-                    okToast: "Anfrage an Maurizio gesendet!"
-                }
+        // Prima la frase intera; se trova poco aggiunge i brani con le stesse parole in un altro ordine
+        function cercaBrani(lista, frase) {
+            const esatti = lista.filter(b => b.stringaRicerca.includes(frase));
+            const parole = frase.split(' ').filter(Boolean);
+            if (parole.length < 2 || esatti.length >= 5) return esatti;
+            const ultima = parole.length - 1, gia = new Set(esatti);
+            const altri = lista.filter(b => {
+                const testo = ' ' + b.stringaRicerca + ' ';
+                return !gia.has(b) && parole.every((p, i) => testo.includes(' ' + p + (i === ultima ? '' : ' ')));
+            });
+            return esatti.concat(altri);
+        }
+
+        // ---- Confronto tra una richiesta e il catalogo (accetta piccoli errori di battitura) ----
+        const chiaveTesto = t => pulisciTesto(String(t || '').replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/[-–\/&.,]/g, ' ')).trim();
+        function simili(a, b) {
+            if (a === b) return true;
+            const lungo = Math.max(a.length, b.length), max = lungo >= 9 ? 2 : 1;
+            if (Math.min(a.length, b.length) < 4 || Math.abs(a.length - b.length) > max) return false;
+            let riga = Array.from({ length: b.length + 1 }, (_, i) => i);
+            for (let i = 1; i <= a.length; i++) {
+                const nuova = [i];
+                for (let j = 1; j <= b.length; j++) nuova[j] = Math.min(riga[j] + 1, nuova[j - 1] + 1, riga[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+                riga = nuova;
+            }
+            return riga[b.length] <= max;
+        }
+        function trovaNelCatalogo(titolo, artista) {
+            const t = chiaveTesto(titolo), a = chiaveTesto(artista).split(' ').filter(Boolean);
+            if (!t || !a.length) return null;
+            const stessoArtista = b => {
+                const p = chiaveTesto(b.artista).split(' ').filter(Boolean);
+                return a.every(x => p.some(y => simili(x, y))) || (p.length && p.every(y => a.some(x => simili(x, y))));
             };
+            const possibili = soloKaraoke().filter(b => {
+                if (b.chiaveTitolo === undefined) b.chiaveTitolo = chiaveTesto(b.titolo);
+                return simili(t, b.chiaveTitolo);
+            });
+            return possibili.find(b => b.chiaveTitolo === t && stessoArtista(b)) || possibili.find(stessoArtista) || null;
+        }
 
-            const testi = dizionarioMessaggi[lang] || dizionarioMessaggi['it'];
+        // Se la ricerca non trova niente, prova ad accettare gli errori di battitura ("vasko rosi")
+        let parolaCatalogo = null;
+        function forseCercavi(frase) {
+            const parole = frase.split(' ').filter(Boolean);
+            if (!parole.some(p => p.length >= 4)) return '';
+            if (!parolaCatalogo) {
+                parolaCatalogo = new Set();
+                soloKaraoke().forEach(b => b.stringaRicerca.split(' ').forEach(p => parolaCatalogo.add(p)));
+            }
+            const vicine = parole.map(p => new Set([...parolaCatalogo].filter(v => v === p || (p.length >= 4 && simili(p, v)))));
+            if (vicine.some(v => !v.size)) return '';
+            // Tra le correzioni possibili sceglie quella più presente nel catalogo
+            const conta = new Map();
+            soloKaraoke().forEach(b => {
+                const s = b.stringaRicerca.split(' ');
+                const trovate = parole.map((p, i) => s.includes(p) ? p : s.find(w => vicine[i].has(w)));
+                if (trovate.every(Boolean)) { const c = trovate.join(' '); conta.set(c, (conta.get(c) || 0) + 1); }
+            });
+            return [...conta].sort((x, y) => y[1] - x[1]).map(x => x[0])[0] || '';
+        }
 
-            if (!artista || !titolo) {
-                esito.className = 'richiesta-esito err';
-                esito.style.display = 'block';
-                esito.innerText = testi.vuoto;
+        function rigaBrano(b) {
+            const riga = document.createElement('div');
+            riga.className = 'track-item';
+            riga.innerHTML = `<div class="meta-col"><div class="artist-col">${sicuro(b.artista)}</div><div class="title-col">${sicuro(b.titolo)} <span class="hq-badge">HQ</span></div></div>
+                <button class="copy-btn">${sicuro((traduzioni[linguaSito] || traduzioni.it).copy_btn)}</button>
+                <button class="share-btn"><img src="starmaker.png" alt="StarMaker"></button>`;
+            riga.querySelector('.copy-btn').onclick = () => window.copia(b.copiaTesto);
+            riga.querySelector('.share-btn').onclick = () => window.condividi(b.titolo.replace(/\(.*?\)|\[.*?\]/g, '').trim());
+            return riga;
+        }
+
+        // ---- Catalogo: che cosa mostrare quando non ci sono brani ----
+        function mostraRiquadroVuoto(list, query, queryPulita) {
+            const t = testiRic();
+            const riquadro = document.createElement('div');
+            riquadro.className = 'riquadro-vuoto';
+            const filtroAttivo = isNewsFilterActive || isFavFilterActive;
+            if (!queryPulita) {
+                riquadro.innerHTML = `<p style="margin:0;">${sicuro(isFavFilterActive ? t.no_pref : t.no_news)}</p>`;
+            } else if (filtroAttivo && cercaBrani(soloKaraoke(), queryPulita).length) {
+                riquadro.innerHTML = `<p>${sicuro(t.filtro)}</p><button type="button" class="btn-grande">${sicuro((traduzioni[linguaSito] || traduzioni.it).btn_all)}</button>`;
+                riquadro.querySelector('button').onclick = () => window.setFilter(false);
+            } else {
+                riquadro.innerHTML = `<div class="frase"><b>“${sicuro(query.trim())}”</b>${sicuro(t.manca)}</div><p>${sicuro(t.manca2)}</p>
+                    <button type="button" class="btn-grande">👉 ${sicuro(t.tocca)}</button><p>${sicuro(t.gratis)}</p>`;
+                riquadro.querySelector('button').onclick = () => apriRichiesta(query);
+            }
+            list.innerHTML = '';
+            list.appendChild(riquadro);
+            const forse = queryPulita && !filtroAttivo ? forseCercavi(queryPulita) : '';
+            if (forse) {
+                const riga = document.createElement('div');
+                riga.className = 'riga-forse';
+                riga.innerHTML = `<span>🔎 ${sicuro(t.forse)}</span><button type="button">${sicuro(forse)}</button>`;
+                riga.querySelector('button').onclick = () => { elemento('cerca').value = forse; renderTracks(forse); };
+                list.insertBefore(riga, riquadro);
+            }
+        }
+
+        // Sotto i risultati di una ricerca: "Non è quella che cerchi? Chiedila"
+        function aggiungiRigaChiedi(list) {
+            const query = elemento('cerca').value.trim();
+            if (!pulisciTesto(query) || list.querySelector('.riga-chiedi')) return;
+            const riga = document.createElement('div');
+            riga.className = 'riga-chiedi';
+            riga.innerHTML = `${sicuro(testiRic().non_questa)} <button type="button" class="ric-link">${sicuro(testiRic().chiedila)}</button>`;
+            riga.querySelector('button').onclick = () => apriRichiesta(query);
+            list.appendChild(riga);
+        }
+
+        // Se nella ricerca c'è anche il nome di un artista conosciuto, lo mette nella casella giusta
+        let artistiCatalogo = null;
+        function elencoArtisti() {
+            if (!artistiCatalogo && basi.length) {
+                const visti = new Map();
+                soloKaraoke().forEach(b => { const k = chiaveTesto(b.artista); if (k && !visti.has(k)) visti.set(k, b.artista); });
+                artistiCatalogo = [...visti].map(([chiave, nome]) => ({ chiave, nome }));
+            }
+            return artistiCatalogo || [];
+        }
+        function dividiRicerca(query) {
+            const parole = query.trim().split(/\s+/), chiavi = parole.map(p => chiaveTesto(p));
+            let migliore = null;
+            elencoArtisti().forEach(a => {
+                const n = a.chiave.split(' ').length;
+                if (n < 2 || n > parole.length || (migliore && migliore.n >= n)) return;
+                if (chiavi.slice(0, n).join(' ') === a.chiave) migliore = { n, nome: a.nome, titolo: parole.slice(n) };
+                else if (chiavi.slice(-n).join(' ') === a.chiave) migliore = { n, nome: a.nome, titolo: parole.slice(0, -n) };
+            });
+            if (!migliore) return { titolo: query.trim(), artista: '' };
+            return { titolo: migliore.titolo.join(' ').replace(/^[-–\s]+|[-–\s]+$/g, ''), artista: migliore.nome };
+        }
+
+        function apriRichiesta(query) {
+            const d = dividiRicerca(query);
+            mostraModulo();
+            elemento('reqTitolo').value = d.titolo;
+            elemento('reqArtista').value = d.artista;
+            aggiornaPulsanteInvia();
+            window.cambiaPagina('menu5', elemento('btn5'));
+            elemento(d.titolo ? 'reqArtista' : 'reqTitolo').focus();
+        }
+
+        // ---- Sezione Richiedi ----
+        function preparaSezioneRichiedi() {
+            const t = testiRic();
+            elemento('ricTitolo').innerText = t.titolo;
+            elemento('ricSotto').innerText = t.sotto;
+            elemento('ricEtTitolo').innerText = '🎵 ' + t.che;
+            elemento('ricEtArtista').innerText = '🎤 ' + t.chi;
+            elemento('reqTitolo').placeholder = t.ph_t;
+            elemento('reqArtista').placeholder = t.ph_a;
+            elemento('ricAvvisoTitolo').innerText = '⚠️ ' + t.no_t;
+            elemento('ricAvvisoArtista').innerText = '⚠️ ' + t.no_a;
+            elemento('btnInviaRichiesta').innerText = t.invia;
+            elemento('ricTitoloLista').innerText = '✅ ' + t.arrivate;
+            elemento('ricAltre').innerText = t.altre;
+            elemento('avvisoRuotaTesto').innerText = t.ruota;
+            elemento('vetrinaTitleText').innerText = t.ultimi;
+            elemento('testoInstallApp').innerText = t.installa;
+            elemento('iosTesto1').innerHTML = t.ios1;
+            elemento('iosTesto2').innerText = t.ios2;
+            elemento('iosTesto3').innerHTML = t.ios3;
+            elemento('testoCaricamento').innerText = t.caricamento;
+
+            ['reqTitolo', 'reqArtista'].forEach(id => {
+                elemento(id).addEventListener('input', () => { elemento(id).classList.remove('manca'); aggiornaPulsanteInvia(); });
+                elemento(id).addEventListener('keydown', e => { if (e.key === 'Enter') inviaRichiesta(false); });
+            });
+            elemento('reqArtista').addEventListener('input', mostraSuggerimenti);
+            elemento('reqTitolo').addEventListener('focus', nascondiSuggerimenti);
+            elemento('btnInviaRichiesta').onclick = () => inviaRichiesta(false);
+            elemento('ricAltre').onclick = () => mostraArrivate(30);
+        }
+
+        const haTesto = id => elemento(id).value.trim().replace(/[\s.,;:!?*\-_]/g, '').length > 0;
+        function aggiornaPulsanteInvia() {
+            elemento('btnInviaRichiesta').classList.toggle('spento', !(haTesto('reqTitolo') && haTesto('reqArtista')));
+        }
+        function nascondiSuggerimenti() { elemento('ricSuggerimenti').style.display = 'none'; }
+        function mostraSuggerimenti() {
+            const box = elemento('ricSuggerimenti'), k = chiaveTesto(elemento('reqArtista').value);
+            const trovati = k.length < 2 ? [] : elencoArtisti()
+                .filter(a => (' ' + a.chiave).includes(' ' + k) && a.chiave !== k)
+                .sort((x, y) => (y.chiave.startsWith(k) - x.chiave.startsWith(k)) || x.chiave.length - y.chiave.length)
+                .slice(0, 4);
+            box.innerHTML = '';
+            trovati.forEach(a => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.innerText = a.nome;
+                b.onclick = () => { elemento('reqArtista').value = a.nome; elemento('reqArtista').classList.remove('manca'); nascondiSuggerimenti(); aggiornaPulsanteInvia(); };
+                box.appendChild(b);
+            });
+            box.style.display = trovati.length ? 'block' : 'none';
+        }
+
+        function mostraModulo() {
+            elemento('ricModulo').style.display = 'block';
+            elemento('ricEsito').className = 'ric-esito';
+            ['reqTitolo', 'reqArtista'].forEach(id => { elemento(id).value = ''; elemento(id).classList.remove('manca'); });
+            nascondiSuggerimenti();
+            aggiornaPulsanteInvia();
+        }
+        function mostraEsito(tipo, html) {
+            const esito = elemento('ricEsito');
+            esito.className = 'ric-esito ' + tipo;
+            esito.innerHTML = html;
+            return esito;
+        }
+
+        let invioInCorso = false;
+        async function inviaRichiesta(ancheSeEsiste) {
+            if (invioInCorso) return;
+            const t = testiRic();
+            nascondiSuggerimenti();
+            elemento('ricEsito').className = 'ric-esito';
+            const mancanti = ['reqTitolo', 'reqArtista'].filter(id => !haTesto(id));
+            ['reqTitolo', 'reqArtista'].forEach(id => elemento(id).classList.toggle('manca', mancanti.includes(id)));
+            if (mancanti.length) { elemento(mancanti[0]).focus(); return; }
+
+            const titolo = elemento('reqTitolo').value.trim(), artista = elemento('reqArtista').value.trim();
+            const gia = ancheSeEsiste ? null : trovaNelCatalogo(titolo, artista);
+            if (gia) {
+                const esito = mostraEsito('ok', '🎉 ' + sicuro(t.gia));
+                esito.appendChild(rigaBrano(gia));
+                const no = document.createElement('button');
+                no.type = 'button'; no.className = 'ric-link'; no.innerText = t.gia_no;
+                no.onclick = () => inviaRichiesta(true);
+                esito.appendChild(no);
+                return;
+            }
+            if (mieRichieste.some(r => chiaveTesto(r.t) === chiaveTesto(titolo) && chiaveTesto(r.a) === chiaveTesto(artista))) {
+                mostraEsito('ok', '👍 ' + sicuro(t.doppia));
                 return;
             }
 
-            // Invio tramite Web3Forms con la tua Access Key ufficiale
-            const oggettoEmail = `🚨 [SCORPIO EDITION] RICHIESTA BRANO: ${artista} - ${titolo}`;
+            const btn = elemento('btnInviaRichiesta');
+            invioInCorso = true;
+            btn.innerText = t.invio;
+            btn.classList.add('spento');
+            const stop = new AbortController();
+            const timer = setTimeout(() => stop.abort(), 20000);
+            try {
+                const risposta = await fetch(INDIRIZZO_RICHIESTE, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ titolo, artista, lingua: linguaSito }),
+                    signal: stop.signal
+                });
+                const dati = await risposta.json();
+                if (!dati.ok) throw new Error(dati.errore || 'non_salvata');
 
-            fetch("https://api.web3forms.com/submit", {
-                method: "POST",
-                headers: { 
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json'
-                },
-                body: JSON.stringify({
-                    access_key: "8590ed43-a3e1-44a6-b4b8-cf58b131b2d3",
-                    subject: oggettoEmail,
-                    "Artista Richiesto": artista,
-                    "Titolo Brano": titolo,
-                    "Nazione Utente": paese,
-                    "Note o Richiedente": note || "Nessuna nota specificata",
-                    "Tua Email": emailUser || "Non fornita dall'utente",
-                    "Data Richiesta": new Date().toLocaleString('it-IT')
-                })
-            }).catch(() => {});
-
-            // Conferma visiva immediata
-            esito.className = 'richiesta-esito ok';
-            esito.style.display = 'block';
-            esito.innerText = testi.okEsito;
-            
-            mostraToast(testi.okToast);
-
-            // Svuota i campi
-            document.getElementById('reqArtista').value = '';
-            document.getElementById('reqTitolo').value = '';
-            document.getElementById('reqNote').value = '';
-            document.getElementById('reqEmail').value = '';
-            
-            if (window.umami) {
-                window.umami.track('Richiesta Brano In-App', { artista: artista, brano: titolo });
+                if (!ancheSeEsiste) { mieRichieste.push({ t: titolo, a: artista }); salvaMieRichieste(); }
+                if (window.umami) window.umami.track('Richiesta Brano In-App', { artista: artista, brano: titolo });
+                elemento('ricModulo').style.display = 'none';
+                const esito = mostraEsito('ok', `✅ ${sicuro(t.ok)}<span>${sicuro(artista)} – ${sicuro(titolo)}</span><small>${sicuro(t.ok2)}</small>`);
+                const altra = document.createElement('button');
+                altra.type = 'button'; altra.className = 'ric-link'; altra.innerText = t.altra;
+                altra.onclick = mostraModulo;
+                esito.appendChild(altra);
+                window.scrollTo(0, 0);
+            } catch (errore) {
+                console.error('Richiesta non inviata:', errore);
+                mostraEsito('err', '⚠️ ' + sicuro(t.errore));
+            } finally {
+                clearTimeout(timer);
+                invioInCorso = false;
+                btn.innerText = t.invia;
+                aggiornaPulsanteInvia();
             }
-        };
+        }
+
+        // ---- "Le avete chieste, sono arrivate!": ultime 10, al massimo 30 ----
+        let arrivate = null, arrivateInCarico = false;
+        async function caricaArrivate() {
+            if (arrivate || arrivateInCarico || !basi.length) return;
+            arrivateInCarico = true;
+            try {
+                const dati = await (await fetch(INDIRIZZO_RICHIESTE)).json();
+                const visti = new Set();
+                arrivate = (dati.arrivate || []).map(r => trovaNelCatalogo(r.titolo, r.artista)).filter(b => b && !visti.has(b) && visti.add(b));
+                mostraArrivate(10);
+            } catch (errore) {
+                console.error('Elenco richieste non disponibile:', errore);
+            } finally {
+                arrivateInCarico = false;
+            }
+        }
+        function mostraArrivate(quante) {
+            const lista = elemento('ricLista');
+            lista.innerHTML = '';
+            arrivate.slice(0, quante).forEach(b => lista.appendChild(rigaBrano(b)));
+            elemento('ricArrivate').style.display = arrivate.length ? 'block' : 'none';
+            elemento('ricAltre').style.display = arrivate.length > quante ? 'inline-block' : 'none';
+        }
+
+        // ---- Avviso a chi aveva chiesto una canzone che adesso è nel catalogo ----
+        function controllaMieRichieste() {
+            const pronte = mieRichieste.map(r => ({ r, b: trovaNelCatalogo(r.t, r.a) })).filter(x => x.b);
+            if (!pronte.length) return;
+            const t = testiRic(), avviso = elemento('avvisoArrivata');
+            avviso.innerHTML = `<strong>🎉 ${sicuro(pronte.length > 1 ? t.tue : t.tua)}</strong><button type="button" class="chiudi" aria-label="${sicuro(t.chiudi)}">✕</button>`;
+            const togli = (voci) => { mieRichieste = mieRichieste.filter(r => !voci.includes(r)); salvaMieRichieste(); };
+            pronte.forEach(x => {
+                const riga = rigaBrano(x.b), copia = riga.querySelector('.copy-btn');
+                copia.addEventListener('click', () => {
+                    togli([x.r]);
+                    riga.remove();
+                    if (!avviso.querySelector('.track-item')) avviso.style.display = 'none';
+                });
+                avviso.appendChild(riga);
+            });
+            avviso.querySelector('.chiudi').onclick = () => { togli(pronte.map(x => x.r)); avviso.style.display = 'none'; };
+            avviso.style.display = 'block';
+        }
+
+        // ---- Solo telefoni: il sito si guarda in verticale ----
+        const telefono = window.matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
+        function controllaRotazione() {
+            const tipo = screen.orientation && screen.orientation.type;
+            const orizzontale = tipo ? tipo.startsWith('landscape') : Math.abs(window.orientation || 0) === 90;
+            elemento('avvisoRuota').classList.toggle('visibile', telefono && orizzontale);
+        }
+        window.addEventListener('orientationchange', () => setTimeout(controllaRotazione, 100));
+        if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', controllaRotazione);
+        controllaRotazione();
 
         window.copia = function(text) {
             try {
@@ -1159,7 +1450,7 @@ Canta al massimo livello!`;
         const traduzioni = {
             it: { 
                 copy_btn: "Copia", btn_karaoke: "🎤 Karaoke", btn_inediti: "▶️ Inediti Scorpio", btn_fav: "⭐ Preferiti",
-                b1: "Home", b2: "Video Guida", b3: "Catalogo", b5: "Contatti",
+                b1: "Home", b2: "Video Guida", b3: "Catalogo", b5: "🎵 Richiedi",
                 c_title: "Archivio Ufficiale", search_ph: "Cerca brano o artista...", count_testo: "Totale basi: ", btn_all: "📂 Mostra Tutto", btn_news: "🔥 Novità (5 gg)", widget_copies: "Copie:",
                 m_content: `<h2>MAU•SCORPIO•EDITION: La voce merita rispetto.</h2>
                 <blockquote>"Cantare su una base di qualità valorizza il canto. La tua voce merita rispetto."</blockquote>
@@ -1184,7 +1475,7 @@ Canta al massimo livello!`;
                 <p>🔍 <strong>1. CERCA IL TUO BRANO PREFERITO</strong><br>Tocca la voce <strong>Catalogo</strong> nel menu in alto. Troverai subito una barra di ricerca: scrivi il <strong>titolo della canzone</strong> o il <strong>nome dell'artista</strong> per trovare la base giusta.</p>
                 <p>📋 <strong>2. UN TOCCO SU "COPIA" E NON DEVI FARE ALTRO</strong><br>Quando vedi la canzone che vuoi cantare, premi il pulsante giallo con la scritta <strong>COPIA</strong>. Il tuo dispositivo memorizzerà da solo il titolo esatto pronto da usare.</p>
                 <p>🎤 <strong>3. ENTRA SU STARMAKER E INCOLLA</strong><br>Apri l'app <strong>StarMaker</strong>. Tocca la barra in alto dove cerchi di solito le canzoni: tieni premuto il dito sullo schermo e fai <strong>INCOLLA</strong>. La base comparirà immediatamente, pronta da cantare a tempo perfetto!</p>
-                <p>✍️ <strong>4. NON TROVI LA CANZONE? TE LA PREPARO IO!</strong><br>Tocca <strong>Contatti</strong> nel menu in alto. Compila la richiesta e la riceverò direttamente per prepararla in archivio al più presto!</p>
+                <p>✍️ <strong>4. NON TROVI LA CANZONE? CHIEDILA!</strong><br>Cercala nel <strong>Catalogo</strong>: se manca appare un grande pulsante giallo. Toccalo, scrivi chi la canta e invia. Quando è pronta la trovi nel Catalogo e in <strong>🎵 Richiedi</strong>.</p>
                 <div class="box-highlight">
                     <h4>🚀 Diventa Ambasciatore della Qualità</h4>
                     <p>Hai notato il nuovo pulsante con il logo <img src="starmaker.png" alt="StarMaker" class="icon-inline"> accanto a ogni brano? È pensato per te e per la tua community!</p>
@@ -1192,38 +1483,52 @@ Canta al massimo livello!`;
                     <p>Fai scoprire a tutti cosa significa cantare con audio da studio. Condividere la qualità fa alzare il livello di tutti!</p>
                 </div>
                 <p>✨ <em>La tua voce merita la qualità migliore. Buon canto e buon divertimento!</em></p>`,
-                contatti_testo: `<h2>Richiedi un Brano</h2>
-                <p style="text-align: center; color: #ccc; margin-bottom: 20px;">Non trovi una base nel catalogo? Inviami la richiesta direttamente da qui, senza aprire altre app.</p>
-                
-                <div class="box-richiesta">
-                    <label for="reqArtista">🎤 Nome Artista *</label>
-                    <input type="text" id="reqArtista" placeholder="Es. Vasco Rossi, Mina, Queen...">
-                    
-                    <label for="reqTitolo">🎵 Titolo del Brano *</label>
-                    <input type="text" id="reqTitolo" placeholder="Es. Sally, Grande grande grande...">
-                    
-                    <label for="reqPaese">🌍 Seleziona la tua Nazione / Lingua *</label>
-                    <select id="reqPaese">
-                        <option value="Italia 🇮🇹">🇮🇹 Italia (Italiano)</option>
-                        <option value="United Kingdom / USA 🇬🇧">🇬🇧 English (International / USA / UK)</option>
-                        <option value="España 🇪🇸">🇪🇸 España / América Latina (Español)</option>
-                        <option value="France 🇫🇷">🇫🇷 France / Belgique (Français)</option>
-                        <option value="Deutschland 🇩🇪">🇩🇪 Deutschland / Österreich (Deutsch)</option>
-                    </select>
-
-                    <label for="reqNote">✍️ Tuo Nome / Note Aggiuntive</label>
-                    <textarea id="reqNote" rows="2" placeholder="Es. Versione acustica, tonalità originale..."></textarea>
-                    
-                    <label for="reqEmail">📧 Tua Email (Facoltativa)</label>
-                    <input type="email" id="reqEmail" placeholder="Inserisci la mail per ricevere l'esito...">
-                    
-                    <button type="button" class="btn-invia-richiesta" id="btnInviaRichiesta" onclick="inviaRichiestaBrano()">Invia Richiesta</button>
-                    <div id="esitoRichiesta" class="richiesta-esito"></div>
-                </div>`
+                ric: {
+                    titolo: "Richiedi una canzone",
+                    sotto: "Maurizio la prepara appena può.",
+                    che: "Che canzone vuoi?",
+                    chi: "Chi la canta?",
+                    ph_t: "Es. Grande grande grande",
+                    ph_a: "Es. Vasco Rossi, Mina, Queen...",
+                    invia: "Invia a Maurizio",
+                    invio: "Invio in corso...",
+                    no_t: "Scrivi il titolo della canzone",
+                    no_a: "Scrivi chi la canta",
+                    errore: "La richiesta non è partita. Controlla la connessione e riprova.",
+                    ok: "Richiesta inviata!",
+                    ok2: "Quando è pronta la trovi qui sotto e nel Catalogo.",
+                    altra: "Chiedi un'altra canzone",
+                    gia: "Ce l'abbiamo già!",
+                    gia_no: "Non è questa? Invia lo stesso",
+                    doppia: "Questa l'hai già chiesta: Maurizio l'ha ricevuta.",
+                    arrivate: "Le avete chieste, sono arrivate!",
+                    altre: "Mostra altre",
+                    manca: "non c'è ancora!",
+                    manca2: "Nessun problema: puoi chiederla.",
+                    tocca: "Tocca qui e chiedila a Maurizio",
+                    gratis: "È gratis e bastano 10 secondi",
+                    non_questa: "Non è quella che cerchi?",
+                    chiedila: "Chiedila",
+                    tua: "La tua canzone è arrivata!",
+                    tue: "Le tue canzoni sono arrivate!",
+                    filtro: "C'è nel Catalogo, ma un filtro la nasconde.",
+                    no_pref: "Non hai ancora preferiti. Tocca la stella ★ accanto a una canzone.",
+                    no_news: "Nessuna novità negli ultimi 5 giorni.",
+                    ultimi: "🔥 Ultimi Arrivi in Studio",
+                    ruota: "Gira il telefono in verticale",
+                    chiudi: "Chiudi",
+                    installa: "Installa App",
+                    ios1: "<strong>Installa Scorpio Edition</strong><br>su iPhone per averla a schermo intero.",
+                    ios2: "1. Tocca l'icona Condividi",
+                    ios3: "2. Scorri e premi <strong>Aggiungi alla schermata Home</strong>",
+                    caricamento: "Caricamento database in corso...",
+                    db_errore: "Impossibile caricare il catalogo.<br><br>Controlla la connessione e riapri la pagina.",
+                    forse: "Forse cercavi:"
+                }
             },
             en: { 
                 copy_btn: "Copy", btn_karaoke: "🎤 Karaoke", btn_inediti: "▶️ Scorpio Originals", btn_fav: "⭐ Favorites",
-                b1: "Home", b2: "Video Guide", b3: "Catalog", b5: "Contact",
+                b1: "Home", b2: "Video Guide", b3: "Catalog", b5: "🎵 Request",
                 c_title: "Official Catalog", search_ph: "Search song or artist...", count_testo: "Total tracks: ", btn_all: "📂 Show All", btn_news: "🔥 New (5 days)", widget_copies: "Copies:",
                 m_content: `<h2>MAU•SCORPIO•EDITION: Your voice deserves respect.</h2>
                 <blockquote>"Singing to a quality backing track enhances your singing. Your voice deserves respect."</blockquote>
@@ -1248,7 +1553,7 @@ Canta al massimo livello!`;
                 <p>🔍 <strong>1. SEARCH FOR YOUR FAVORITE SONG</strong><br>Tap <strong>Catalog</strong> in the top menu. You will find a search bar: type the <strong>song title</strong> or the <strong>artist's name</strong> to find the right backing track.</p>
                 <p>📋 <strong>2. ONE TAP ON "COPY" AND YOU'RE DONE</strong><br>When you see the song you want to sing, press the yellow button labeled <strong>COPY</strong>. Your device will memorize the exact title ready to use.</p>
                 <p>🎤 <strong>3. OPEN STARMAKER AND PASTE</strong><br>Open the <strong>StarMaker</strong> app. Tap the top bar where you usually search for songs: hold your finger on the screen and tap <strong>PASTE</strong>. The backing track will appear immediately!</p>
-                <p>✍️ <strong>4. CAN'T FIND THE SONG? I'LL MAKE IT FOR YOU!</strong><br>Tap <strong>Contact</strong> in the top menu. Fill out the request and I will receive it directly to prepare it for the archive!</p>
+                <p>✍️ <strong>4. CAN'T FIND THE SONG? ASK FOR IT!</strong><br>Search for it in the <strong>Catalog</strong>: if it's missing, a big yellow button appears. Tap it, write who sings it and send. When it's ready, you'll find it in the Catalog and in <strong>🎵 Request</strong>.</p>
                 <div class="box-highlight">
                     <h4>🚀 Become an Ambassador of Quality</h4>
                     <p>Have you noticed the new button with the <img src="starmaker.png" alt="StarMaker" class="icon-inline"> logo next to each track? It's designed for you and your community!</p>
@@ -1256,38 +1561,52 @@ Canta al massimo livello!`;
                     <p>Let everyone discover what it means to sing with studio audio. Sharing quality raises the bar for everyone!</p>
                 </div>
                 <p>✨ <em>Your voice deserves the best quality. Happy singing and have fun!</em></p>`,
-                contatti_testo: `<h2>Request a Track</h2>
-                <p style="text-align: center; color: #ccc; margin-bottom: 20px;">Can't find a backing track in the catalog? Send your request directly from here without opening other apps.</p>
-                
-                <div class="box-richiesta">
-                    <label for="reqArtista">🎤 Artist Name *</label>
-                    <input type="text" id="reqArtista" placeholder="E.g. Queen, Adele, Ed Sheeran...">
-                    
-                    <label for="reqTitolo">🎵 Song Title *</label>
-                    <input type="text" id="reqTitolo" placeholder="E.g. Bohemian Rhapsody, Hello...">
-                    
-                    <label for="reqPaese">🌍 Select your Country / Language *</label>
-                    <select id="reqPaese">
-                        <option value="Italia 🇮🇹">🇮🇹 Italia (Italiano)</option>
-                        <option value="United Kingdom / USA 🇬🇧" selected>🇬🇧 English (International / USA / UK)</option>
-                        <option value="España 🇪🇸">🇪🇸 España / América Latina (Español)</option>
-                        <option value="France 🇫🇷">🇫🇷 France / Belgique (Français)</option>
-                        <option value="Deutschland 🇩🇪">🇩🇪 Deutschland / Österreich (Deutsch)</option>
-                    </select>
-
-                    <label for="reqNote">✍️ Your Name / Additional Notes</label>
-                    <textarea id="reqNote" rows="2" placeholder="E.g. Acoustic version, original key..."></textarea>
-                    
-                    <label for="reqEmail">📧 Your Email (Optional)</label>
-                    <input type="email" id="reqEmail" placeholder="Enter your email to receive the outcome...">
-                    
-                    <button type="button" class="btn-invia-richiesta" id="btnInviaRichiesta" onclick="inviaRichiestaBrano()">Send Request</button>
-                    <div id="esitoRichiesta" class="richiesta-esito"></div>
-                </div>`
+                ric: {
+                    titolo: "Request a song",
+                    sotto: "Maurizio will prepare it as soon as he can.",
+                    che: "Which song do you want?",
+                    chi: "Who sings it?",
+                    ph_t: "E.g. Bohemian Rhapsody",
+                    ph_a: "E.g. Queen, Adele, Ed Sheeran...",
+                    invia: "Send to Maurizio",
+                    invio: "Sending...",
+                    no_t: "Write the song title",
+                    no_a: "Tell us who sings it",
+                    errore: "Your request was not sent. Check your connection and try again.",
+                    ok: "Request sent!",
+                    ok2: "When it's ready, you'll find it below and in the Catalog.",
+                    altra: "Request another song",
+                    gia: "We already have it!",
+                    gia_no: "Not this one? Send it anyway",
+                    doppia: "You already asked for this one: Maurizio has received it.",
+                    arrivate: "You asked for them, here they are!",
+                    altre: "Show more",
+                    manca: "isn't here yet!",
+                    manca2: "No problem: you can ask for it.",
+                    tocca: "Tap here and ask Maurizio for it",
+                    gratis: "It's free and takes 10 seconds",
+                    non_questa: "Not the one you're looking for?",
+                    chiedila: "Ask for it",
+                    tua: "Your song has arrived!",
+                    tue: "Your songs have arrived!",
+                    filtro: "It's in the Catalog, but a filter is hiding it.",
+                    no_pref: "You have no favorites yet. Tap the star ★ next to a song.",
+                    no_news: "Nothing new in the last 5 days.",
+                    ultimi: "🔥 Latest Studio Arrivals",
+                    ruota: "Turn your phone upright",
+                    chiudi: "Close",
+                    installa: "Install App",
+                    ios1: "<strong>Install Scorpio Edition</strong><br>on your iPhone to use it full screen.",
+                    ios2: "1. Tap the Share icon",
+                    ios3: "2. Scroll and tap <strong>Add to Home Screen</strong>",
+                    caricamento: "Loading the catalog...",
+                    db_errore: "The catalog could not be loaded.<br><br>Check your connection and reopen the page.",
+                    forse: "Did you mean:"
+                }
             },
             es: { 
                 copy_btn: "Copiar", btn_karaoke: "🎤 Karaoke", btn_inediti: "▶️ Inéditos Scorpio", btn_fav: "⭐ Favoritos",
-                b1: "Home", b2: "Video Guía", b3: "Catálogo", b5: "Contacto",
+                b1: "Home", b2: "Video Guía", b3: "Catálogo", b5: "🎵 Pedir",
                 c_title: "Archivo Oficial", search_ph: "Buscar canción o artista...", count_testo: "Pistas totales: ", btn_all: "📂 Mostrar Todo", btn_news: "🔥 Novedades (5 d)", widget_copies: "Copias:",
                 m_content: `<h2>MAU•SCORPIO•EDITION: Tu voz merece respeto.</h2>
                 <blockquote>"Cantar sobre una base de calidad realza el canto. Tu voz merece respeto."</blockquote>
@@ -1312,7 +1631,7 @@ Canta al massimo livello!`;
                 <p>🔍 <strong>1. BUSCA TU CANCIÓN FAVORITA</strong><br>Toca <strong>Catálogo</strong> en el menú superior. Encontrarás una barra de búsqueda: escribe el <strong>título de la canción</strong> o el <strong>nombre del artista</strong> para encontrar la pista correcta.</p>
                 <p>📋 <strong>2. UN TOQUE EN "COPIAR" Y LISTO</strong><br>Cuando veas la canción que quieres cantar, presiona el botón amarillo que dice <strong>COPIAR</strong>. Tu dispositivo memorizará el título exacto listo para usar.</p>
                 <p>🎤 <strong>3. ENTRA A STARMAKER Y PEGA</strong><br>Abre la aplicación <strong>StarMaker</strong>. Toca la barra superior donde sueles buscar canciones: mantén el dedo en la pantalla y haz <strong>PEGAR</strong>. ¡La pista aparecerá de inmediato!</p>
-                <p>✍️ <strong>4. ¿NO ENCUENTRAS LA CANCIÓN? ¡YO TE LA PREPARO!</strong><br>Toca <strong>Contacto</strong> en el menú superior. Completa la solicitud y la recibiré directamente para prepararla en el archivo.</p>
+                <p>✍️ <strong>4. ¿NO ENCUENTRAS LA CANCIÓN? ¡PÍDELA!</strong><br>Búscala en el <strong>Catálogo</strong>: si no está, aparece un gran botón amarillo. Tócalo, escribe quién la canta y envía. Cuando esté lista, la encontrarás en el Catálogo y en <strong>🎵 Pedir</strong>.</p>
                 <div class="box-highlight">
                     <h4>🚀 Conviértete en Embajador de la Calidad</h4>
                     <p>¿Has notado el nuevo botón con el logo <img src="starmaker.png" alt="StarMaker" class="icon-inline"> junto a cada pista? ¡Está pensado para ti y tu comunidad!</p>
@@ -1320,38 +1639,52 @@ Canta al massimo livello!`;
                     <p>Haz que todos descubran lo que significa cantar con audio de estudio. ¡Compartir la calidad eleva el nivel de todos!</p>
                 </div>
                 <p>✨ <em>Tu voz merece la mejor calidad. ¡Feliz canto y que te diviertas!</em></p>`,
-                contatti_testo: `<h2>Solicitar una Pista</h2>
-                <p style="text-align: center; color: #ccc; margin-bottom: 20px;">¿No encuentras una base en el catálogo? Envía tu solicitud directamente desde aquí sin abrir otras aplicaciones.</p>
-                
-                <div class="box-richiesta">
-                    <label for="reqArtista">🎤 Nombre del Artista *</label>
-                    <input type="text" id="reqArtista" placeholder="Ej. Julio Iglesias, Shakira, Queen...">
-                    
-                    <label for="reqTitolo">🎵 Título de la Canción *</label>
-                    <input type="text" id="reqTitolo" placeholder="Ej. Hips Don't Lie, Hey...">
-                    
-                    <label for="reqPaese">🌍 Selecciona tu País / Idioma *</label>
-                    <select id="reqPaese">
-                        <option value="Italia 🇮🇹">🇮🇹 Italia (Italiano)</option>
-                        <option value="United Kingdom / USA 🇬🇧">🇬🇧 English (International / USA / UK)</option>
-                        <option value="España 🇪🇸" selected>🇪🇸 España / América Latina (Español)</option>
-                        <option value="France 🇫🇷">🇫🇷 France / Belgique (Français)</option>
-                        <option value="Deutschland 🇩🇪">🇩🇪 Deutschland / Österreich (Deutsch)</option>
-                    </select>
-
-                    <label for="reqNote">✍️ Tu Nombre / Notas Adicionales</label>
-                    <textarea id="reqNote" rows="2" placeholder="Ej. Versión acústica, tono original..."></textarea>
-                    
-                    <label for="reqEmail">📧 Tu Email (Opcional)</label>
-                    <input type="email" id="reqEmail" placeholder="Ingresa tu correo para recibir el resultado...">
-                    
-                    <button type="button" class="btn-invia-richiesta" id="btnInviaRichiesta" onclick="inviaRichiestaBrano()">Enviar Solicitud</button>
-                    <div id="esitoRichiesta" class="richiesta-esito"></div>
-                </div>`
+                ric: {
+                    titolo: "Pide una canción",
+                    sotto: "Maurizio la prepara en cuanto pueda.",
+                    che: "¿Qué canción quieres?",
+                    chi: "¿Quién la canta?",
+                    ph_t: "Ej. Hips Don't Lie",
+                    ph_a: "Ej. Shakira, Julio Iglesias, Queen...",
+                    invia: "Enviar a Maurizio",
+                    invio: "Enviando...",
+                    no_t: "Escribe el título de la canción",
+                    no_a: "Escribe quién la canta",
+                    errore: "La solicitud no se ha enviado. Comprueba la conexión e inténtalo de nuevo.",
+                    ok: "¡Solicitud enviada!",
+                    ok2: "Cuando esté lista, la encontrarás aquí abajo y en el Catálogo.",
+                    altra: "Pedir otra canción",
+                    gia: "¡Ya la tenemos!",
+                    gia_no: "¿No es esta? Enviar igualmente",
+                    doppia: "Ya la has pedido: Maurizio la ha recibido.",
+                    arrivate: "¡Canciones pedidas que ya han llegado!",
+                    altre: "Mostrar más",
+                    manca: "¡todavía no está!",
+                    manca2: "No pasa nada: puedes pedirla.",
+                    tocca: "Toca aquí y pídesela a Maurizio",
+                    gratis: "Es gratis y se tarda 10 segundos",
+                    non_questa: "¿No es la que buscas?",
+                    chiedila: "Pídela",
+                    tua: "¡Tu canción ya está aquí!",
+                    tue: "¡Tus canciones ya están aquí!",
+                    filtro: "Está en el Catálogo, pero un filtro la oculta.",
+                    no_pref: "Aún no tienes favoritos. Toca la estrella ★ junto a una canción.",
+                    no_news: "Ninguna novedad en los últimos 5 días.",
+                    ultimi: "🔥 Últimas Novedades del Estudio",
+                    ruota: "Gira el teléfono en vertical",
+                    chiudi: "Cerrar",
+                    installa: "Instalar App",
+                    ios1: "<strong>Instala Scorpio Edition</strong><br>en tu iPhone para usarla a pantalla completa.",
+                    ios2: "1. Toca el icono Compartir",
+                    ios3: "2. Desliza y pulsa <strong>Añadir a pantalla de inicio</strong>",
+                    caricamento: "Cargando el catálogo...",
+                    db_errore: "No se puede cargar el catálogo.<br><br>Comprueba la conexión y vuelve a abrir la página.",
+                    forse: "Quizás buscabas:"
+                }
             },
             fr: { 
                 copy_btn: "Copier", btn_karaoke: "🎤 Karaoké", btn_inediti: "▶️ Inédits Scorpio", btn_fav: "⭐ Favoris",
-                b1: "Home", b2: "Guide Vidéo", b3: "Catalogue", b5: "Contact",
+                b1: "Home", b2: "Guide Vidéo", b3: "Catalogue", b5: "🎵 Demander",
                 c_title: "Archive Officielle", search_ph: "Rechercher une chanson ou un artiste...", count_testo: "Pistes totales : ", btn_all: "📂 Tout Afficher", btn_news: "🔥 Nouveautés (5 j)", widget_copies: "Copies :",
                 m_content: `<h2>MAU•SCORPIO•EDITION : Ta voix mérite le respect.</h2>
                 <blockquote>"Chanter sur une base de qualité valorise le chant. Ta voix mérite le respect."</blockquote>
@@ -1376,7 +1709,7 @@ Canta al massimo livello!`;
                 <p>🔍 <strong>1. CHERCHEZ VOTRE CHANSON PRÉFÉRÉE</strong><br>Appuyez sur <strong>Catalogue</strong> dans le menu en haut. Vous trouverez une barre de recherche : écrivez le <strong>titre de la chanson</strong> ou le <strong>nom de l'artiste</strong> pour trouver la bonne piste.</p>
                 <p>📋 <strong>2. UN CLIC SUR "COPIER" ET C'EST TOUT</strong><br>Quand vous voyez la chanson que vous voulez chanter, appuyez sur le bouton jaune avec écrit <strong>COPIER</strong>. Votre appareil mémorisera le titre exact prêt à être utilisé.</p>
                 <p>🎤 <strong>3. OUVREZ STARMAKER ET COLLEZ</strong><br>Ouvrez l'application <strong>StarMaker</strong>. Touchez la barre en haut où vous cherchez d'habitude les chansons : maintenez le doigt sur l'écran et faites <strong>COLLER</strong>. La piste apparaîtra immédiatement !</p>
-                <p>✍️ <strong>4. VOUS NE TROUVEZ PAS LA CHANSON ? JE VOUS LA PRÉPARE !</strong><br>Appuyez sur <strong>Contact</strong> dans le menu en haut. Remplissez la demande et je la recevrai directement pour la préparer dans l'archive !</p>
+                <p>✍️ <strong>4. VOUS NE TROUVEZ PAS LA CHANSON ? DEMANDEZ-LA !</strong><br>Cherchez-la dans le <strong>Catalogue</strong> : si elle manque, un grand bouton jaune apparaît. Touchez-le, écrivez qui la chante et envoyez. Quand elle sera prête, vous la trouverez dans le Catalogue et dans <strong>🎵 Demander</strong>.</p>
                 <div class="box-highlight">
                     <h4>🚀 Devenez Ambassadeur de la Qualité</h4>
                     <p>Avez-vous remarqué le nouveau bouton avec le logo <img src="starmaker.png" alt="StarMaker" class="icon-inline"> à côté de chaque piste ? Il est pensé pour vous et votre communauté !</p>
@@ -1384,38 +1717,52 @@ Canta al massimo livello!`;
                     <p>Faites découvrir à tous ce que signifie chanter avec un son studio. Partager la qualité élève le niveau de tout le monde !</p>
                 </div>
                 <p>✨ <em>Votre voix mérite la meilleure qualité. Bon chant et amusez-vous bien !</em></p>`,
-                contatti_testo: `<h2>Demander un Morceau</h2>
-                <p style="text-align: center; color: #ccc; margin-bottom: 20px;">Vous ne trouvez pas un playback dans le catalogue ? Envoyez votre demande directement d'ici sans ouvrir d'autres applications.</p>
-                
-                <div class="box-richiesta">
-                    <label for="reqArtista">🎤 Nom de l'Artiste *</label>
-                    <input type="text" id="reqArtista" placeholder="Ex. Edith Piaf, Stromae, Queen...">
-                    
-                    <label for="reqTitolo">🎵 Titre de la Chanson *</label>
-                    <input type="text" id="reqTitolo" placeholder="Ex. La Vie en rose, Tous les mêmes...">
-                    
-                    <label for="reqPaese">🌍 Sélectionnez votre Pays / Langue *</label>
-                    <select id="reqPaese">
-                        <option value="Italia 🇮🇹">🇮🇹 Italia (Italiano)</option>
-                        <option value="United Kingdom / USA 🇬🇧">🇬🇧 English (International / USA / UK)</option>
-                        <option value="España 🇪🇸">🇪🇸 España / América Latina (Español)</option>
-                        <option value="France 🇫🇷" selected>🇫🇷 France / Belgique (Français)</option>
-                        <option value="Deutschland 🇩🇪">🇩🇪 Deutschland / Österreich (Deutsch)</option>
-                    </select>
-
-                    <label for="reqNote">✍️ Votre Nom / Notes Additionnelles</label>
-                    <textarea id="reqNote" rows="2" placeholder="Ex. Version acoustique, tonalité originale..."></textarea>
-                    
-                    <label for="reqEmail">📧 Votre Email (Facultatif)</label>
-                    <input type="email" id="reqEmail" placeholder="Entrez votre email pour recevoir le résultat...">
-                    
-                    <button type="button" class="btn-invia-richiesta" id="btnInviaRichiesta" onclick="inviaRichiestaBrano()">Envoyer la Demande</button>
-                    <div id="esitoRichiesta" class="richiesta-esito"></div>
-                </div>`
+                ric: {
+                    titolo: "Demande une chanson",
+                    sotto: "Maurizio la prépare dès qu'il peut.",
+                    che: "Quelle chanson veux-tu ?",
+                    chi: "Qui la chante ?",
+                    ph_t: "Ex. La Vie en rose",
+                    ph_a: "Ex. Edith Piaf, Stromae, Queen...",
+                    invia: "Envoyer à Maurizio",
+                    invio: "Envoi en cours...",
+                    no_t: "Écris le titre de la chanson",
+                    no_a: "Écris qui la chante",
+                    errore: "La demande n'est pas partie. Vérifie ta connexion et réessaie.",
+                    ok: "Demande envoyée !",
+                    ok2: "Quand elle sera prête, tu la trouveras ci-dessous et dans le Catalogue.",
+                    altra: "Demander une autre chanson",
+                    gia: "Nous l'avons déjà !",
+                    gia_no: "Ce n'est pas celle-ci ? Envoyer quand même",
+                    doppia: "Tu l'as déjà demandée : Maurizio l'a bien reçue.",
+                    arrivate: "Vous les avez demandées, les voici !",
+                    altre: "Afficher plus",
+                    manca: "n'est pas encore là !",
+                    manca2: "Pas de souci : tu peux la demander.",
+                    tocca: "Touche ici et demande-la à Maurizio",
+                    gratis: "C'est gratuit et ça prend 10 secondes",
+                    non_questa: "Ce n'est pas celle que tu cherches ?",
+                    chiedila: "Demande-la",
+                    tua: "Ta chanson est arrivée !",
+                    tue: "Tes chansons sont arrivées !",
+                    filtro: "Elle est dans le Catalogue, mais un filtre la masque.",
+                    no_pref: "Tu n'as pas encore de favoris. Touche l'étoile ★ à côté d'une chanson.",
+                    no_news: "Aucune nouveauté ces 5 derniers jours.",
+                    ultimi: "🔥 Dernières Arrivées en Studio",
+                    ruota: "Tourne ton téléphone à la verticale",
+                    chiudi: "Fermer",
+                    installa: "Installer l'App",
+                    ios1: "<strong>Installe Scorpio Edition</strong><br>sur ton iPhone pour l'avoir en plein écran.",
+                    ios2: "1. Touche l'icône Partager",
+                    ios3: "2. Fais défiler et touche <strong>Sur l'écran d'accueil</strong>",
+                    caricamento: "Chargement du catalogue...",
+                    db_errore: "Impossible de charger le catalogue.<br><br>Vérifie ta connexion et rouvre la page.",
+                    forse: "Tu cherchais peut-être :"
+                }
             },
             de: { 
                 copy_btn: "Kopieren", btn_karaoke: "🎤 Karaoke", btn_inediti: "▶️ Scorpio Originale", btn_fav: "⭐ Favoriten",
-                b1: "Home", b2: "Video-Anleitung", b3: "Katalog", b5: "Kontakt",
+                b1: "Home", b2: "Video-Anleitung", b3: "Katalog", b5: "🎵 Songwunsch",
                 c_title: "Offizielles Archiv", search_ph: "Song oder Künstler suchen...", count_testo: "Gesamte Playbacks: ", btn_all: "📂 Alles Zeigen", btn_news: "🔥 Neuheiten (5 T)", widget_copies: "Kopien:",
                 m_content: `<h2>MAU•SCORPIO•EDITION: Deine Stimme verdient Respekt.</h2>
                 <blockquote>"Auf einem hochwertigen Playback zu singen, wertet den Gesang auf. Deine Stimme verdient Respekt."</blockquote>
@@ -1440,7 +1787,7 @@ Canta al massimo livello!`;
                 <p>🔍 <strong>1. SUCHE DEINEN LIEBLINGSSONG</strong><br>Tippe im oberen Menü auf <strong>Katalog</strong>. Du findest eine Suchleiste: Tippe den <strong>Songtitel</strong> oder den <strong>Künstlernamen</strong> ein, um das richtige Playback zu finden.</p>
                 <p>📋 <strong>2. EIN TIPPEN AUF "KOPIEREN" UND FERTIG</strong><br>Wenn du den Song siehst, drücke den gelben Button mit der Aufschrift <strong>KOPIEREN</strong>. Dein Gerät speichert automatisch den genauen Titel ab.</p>
                 <p>🎤 <strong>3. ÖFFNE STARMAKER UND EINFÜGEN</strong><br>Öffne die <strong>StarMaker</strong> App. Tippe auf die obere Suchleiste: Halte deinen Finger auf dem Bildschirm und wähle <strong>EINFÜGEN</strong>. Das Playback erscheint sofort!</p>
-                <p>✍️ <strong>4. SONG NICHT GEFUNDEN? ICH BEREITE IHN FÜR DICH VOR!</strong><br>Tippe im oberen Menü auf <strong>Kontakt</strong>. Fülle die Anfrage aus und ich erhalte sie direkt, um sie für das Archiv vorzubereiten!</p>
+                <p>✍️ <strong>4. SONG NICHT GEFUNDEN? WÜNSCH IHN DIR!</strong><br>Suche ihn im <strong>Katalog</strong>: Wenn er fehlt, erscheint ein großer gelber Button. Tippe darauf, schreib, wer ihn singt, und sende ab. Sobald er fertig ist, findest du ihn im Katalog und unter <strong>🎵 Songwunsch</strong>.</p>
                 <div class="box-highlight">
                     <h4>🚀 Werde Botschafter der Qualität</h4>
                     <p>Hast du den neuen Button mit dem <img src="starmaker.png" alt="StarMaker" class="icon-inline"> Logo neben jedem Track bemerkt? Er ist für dich und deine Community gedacht!</p>
@@ -1448,34 +1795,48 @@ Canta al massimo livello!`;
                     <p>Lass alle entdecken, was es heißt, mit Studio-Audio zu singen. Qualität zu teilen, hebt das Niveau für alle!</p>
                 </div>
                 <p>✨ <em>Deine Stimme verdient die beste Qualität. Viel Spaß beim Singen!</em></p>`,
-                contatti_testo: `<h2>Song Anfragen</h2>
-                <p style="text-align: center; color: #ccc; margin-bottom: 20px;">Du findest ein Playback nicht im Katalog? Sende deine Anfrage direkt von hier, ohne andere Apps zu öffnen.</p>
-                
-                <div class="box-richiesta">
-                    <label for="reqArtista">🎤 Name des Künstlers *</label>
-                    <input type="text" id="reqArtista" placeholder="Z.B. Herbert Grönemeyer, Queen, Nena...">
-                    
-                    <label for="reqTitolo">🎵 Songtitel *</label>
-                    <input type="text" id="reqTitolo" placeholder="Z.B. 99 Luftballons, Mensch...">
-                    
-                    <label for="reqPaese">🌍 Wähle dein Land / Sprache *</label>
-                    <select id="reqPaese">
-                        <option value="Italia 🇮🇹">🇮🇹 Italia (Italiano)</option>
-                        <option value="United Kingdom / USA 🇬🇧">🇬🇧 English (International / USA / UK)</option>
-                        <option value="España 🇪🇸">🇪🇸 España / América Latina (Español)</option>
-                        <option value="France 🇫🇷">🇫🇷 France / Belgique (Français)</option>
-                        <option value="Deutschland 🇩🇪" selected>🇩🇪 Deutschland / Österreich (Deutsch)</option>
-                    </select>
-
-                    <label for="reqNote">✍️ Dein Name / Zusätzliche Notizen</label>
-                    <textarea id="reqNote" rows="2" placeholder="Z.B. Akustikversion, Originaltonart..."></textarea>
-                    
-                    <label for="reqEmail">📧 Deine E-Mail (Optional)</label>
-                    <input type="email" id="reqEmail" placeholder="Gib deine E-Mail ein, um das Ergebnis zu erhalten...">
-                    
-                    <button type="button" class="btn-invia-richiesta" id="btnInviaRichiesta" onclick="inviaRichiestaBrano()">Anfrage Senden</button>
-                    <div id="esitoRichiesta" class="richiesta-esito"></div>
-                </div>`
+                ric: {
+                    titolo: "Wünsch dir einen Song",
+                    sotto: "Maurizio bereitet ihn so bald wie möglich vor.",
+                    che: "Welchen Song möchtest du?",
+                    chi: "Wer singt ihn?",
+                    ph_t: "Z.B. 99 Luftballons",
+                    ph_a: "Z.B. Nena, Herbert Grönemeyer, Queen...",
+                    invia: "An Maurizio senden",
+                    invio: "Wird gesendet...",
+                    no_t: "Schreib den Songtitel",
+                    no_a: "Schreib, wer ihn singt",
+                    errore: "Die Anfrage wurde nicht gesendet. Prüfe deine Verbindung und versuche es erneut.",
+                    ok: "Anfrage gesendet!",
+                    ok2: "Sobald er fertig ist, findest du ihn hier unten und im Katalog.",
+                    altra: "Noch einen Song wünschen",
+                    gia: "Den haben wir schon!",
+                    gia_no: "Nicht dieser? Trotzdem senden",
+                    doppia: "Den hast du dir schon gewünscht: Maurizio hat die Anfrage erhalten.",
+                    arrivate: "Ihr habt sie euch gewünscht, hier sind sie!",
+                    altre: "Mehr anzeigen",
+                    manca: "ist noch nicht da!",
+                    manca2: "Kein Problem: Du kannst ihn dir wünschen.",
+                    tocca: "Hier tippen und bei Maurizio wünschen",
+                    gratis: "Kostenlos und in 10 Sekunden erledigt",
+                    non_questa: "Nicht der, den du suchst?",
+                    chiedila: "Wünsch ihn dir",
+                    tua: "Dein Song ist da!",
+                    tue: "Deine Songs sind da!",
+                    filtro: "Er ist im Katalog, aber ein Filter blendet ihn aus.",
+                    no_pref: "Du hast noch keine Favoriten. Tippe auf den Stern ★ neben einem Song.",
+                    no_news: "Keine Neuheiten in den letzten 5 Tagen.",
+                    ultimi: "🔥 Neu aus dem Studio",
+                    ruota: "Dreh dein Handy ins Hochformat",
+                    chiudi: "Schließen",
+                    installa: "App installieren",
+                    ios1: "<strong>Installiere Scorpio Edition</strong><br>auf deinem iPhone, um sie im Vollbild zu nutzen.",
+                    ios2: "1. Tippe auf das Teilen-Symbol",
+                    ios3: "2. Scrolle und tippe auf <strong>Zum Home-Bildschirm</strong>",
+                    caricamento: "Katalog wird geladen...",
+                    db_errore: "Der Katalog konnte nicht geladen werden.<br><br>Prüfe deine Verbindung und öffne die Seite erneut.",
+                    forse: "Meintest du vielleicht:"
+                }
             }
         };
 
@@ -1515,8 +1876,9 @@ Canta al massimo livello!`;
             document.getElementById('btnFilterNews').innerText = data.btn_news;
             document.getElementById('copyWidgetText').innerText = data.widget_copies || "Copie:";
             
-            document.getElementById('contatti-content').innerHTML = data.contatti_testo;
+            preparaSezioneRichiedi();
             
+            elemento('cerca').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
             aggiornaContatoreCopie();
             if(typeof aggiornaContatoreFav === 'function') aggiornaContatoreFav();
 

@@ -122,6 +122,8 @@
             font-size: 1.2em;
             text-shadow: 0 0 8px rgba(255, 204, 0, 0.4);
         }
+        .avviso-ruota { display: none; position: fixed; inset: 0; z-index: 5000; background: #000; color: #ffcc00; align-items: center; justify-content: center; gap: 18px; font-size: 3.5em; }
+        .avviso-ruota.visibile { display: flex; }
     </style>
 </head>
 <body>
@@ -143,7 +145,20 @@
         <div id="contatore-brani" class="contatore-brani">Oltre <span>13.200</span> basi ufficiali disponibili</div>
     </div>
 
+    <div id="avvisoRuota" class="avviso-ruota"><span>↻</span><span>📱</span></div>
+
     <script>
+        // Solo telefoni: il sito si guarda in verticale
+        const telefono = window.matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
+        function controllaRotazione() {
+            const tipo = screen.orientation && screen.orientation.type;
+            const orizzontale = tipo ? tipo.startsWith('landscape') : Math.abs(window.orientation || 0) === 90;
+            document.getElementById('avvisoRuota').classList.toggle('visibile', telefono && orizzontale);
+        }
+        window.addEventListener('orientationchange', () => setTimeout(controllaRotazione, 100));
+        if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', controllaRotazione);
+        controllaRotazione();
+
         sessionStorage.setItem('app_started', '1');
 
         async function contaBasi() {
