@@ -65,6 +65,8 @@
     -webkit-backdrop-filter: blur(15px); 
     z-index: 990; padding: 15px 0; border-bottom: 2px solid #ffcc00; margin-bottom: 20px; 
 }
+        /* iPhone/iPad: barra sganciata mentre si scrive, cosi' il cursore resta nel riquadro */
+        .sticky-header.sto-scrivendo { position: relative; top: 0; }
         .search-wrapper {
             position: relative;
             width: 100%;
@@ -270,7 +272,7 @@
             .navbar-fissa { height: 55px; justify-content: flex-start; padding: 0 10px; }
             .navbar-fissa button { font-size: 0.85em; padding: 8px 5px; }
             .sticky-header { top: 57px; padding: 10px 0; margin-bottom: 10px; } 
-            .search-box { padding: 12px; margin-top: 5px; }
+            .search-box { padding: 12px 45px 12px 12px; margin-top: 5px; }
             
             .track-item { grid-template-columns: 1fr auto auto; text-align: left; gap: 10px; padding: 10px; width: 100%; box-sizing: border-box; }
             .meta-col { display: flex; flex-direction: column; gap: 4px; text-align: left; overflow: hidden; min-width: 0; }
@@ -751,6 +753,22 @@
                 const lungh = input.value.length;
                 input.setSelectionRange(lungh, lungh);
             }, 0);
+        }
+
+        // iPhone/iPad: sgancia la barra durante la scrittura (difetto del cursore di Safari)
+        const isDispositivoIos = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (isDispositivoIos) {
+            const barraRicerca = document.querySelector('.sticky-header');
+            const campoRicerca = document.getElementById('cerca');
+            let timerBarra;
+            campoRicerca.addEventListener('focus', () => {
+                clearTimeout(timerBarra);
+                barraRicerca.classList.add('sto-scrivendo');
+                window.scrollTo(0, 0);
+            });
+            campoRicerca.addEventListener('blur', () => {
+                timerBarra = setTimeout(() => barraRicerca.classList.remove('sto-scrivendo'), 300);
+            });
         }
 
         window.setFilterFav = function() {
