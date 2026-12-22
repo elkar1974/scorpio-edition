@@ -14,16 +14,6 @@
     
     <style>
         body { margin: 0; padding: 0; font-family: 'Montserrat', sans-serif; background-image: url('logo_scorpio.png'); background-size: cover; background-position: center; background-repeat: no-repeat; background-attachment: fixed; background-color: #000; color: #fff; min-height: 100vh; overflow-x: hidden; }
-        /* ========================================== */
-        /* OSCURAMENTO TEMPORANEO QR CODE E WHATSAPP */
-        /* ========================================== */
-        #testo-qr, 
-        img[alt="WhatsApp QR Code"], 
-        a[href*="wa.me"], 
-        a[href*="wa.me"] + p,
-        div[style*="margin-top: 30px"] p:has(+ a[href*="wa.me"]) { 
-            display: none !important; 
-        }
         body::before { content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.92); z-index: -1; }
         
         .navbar-fissa { 
@@ -515,11 +505,6 @@
     
     <div id="menu5" class="pagina">
         <div id="contatti-content"></div>
-
-        <div style="text-align: center; margin-top: 30px;">
-            <p id="testo-qr" style="color: #ccc; font-style: italic; margin-bottom: 10px;"></p>
-            <img src="qr_whatsapp.jpg" alt="WhatsApp QR Code" style="max-width: 200px; border: 2px solid #ffcc00; border-radius: 10px; box-shadow: 0 0 15px rgba(255,204,0,0.3);">
-        </div>
     </div>
 
     <div id="copyCounterWidget" class="copy-counter-widget">
@@ -644,9 +629,6 @@
 
                 const params = new URLSearchParams(window.location.search);
                 const searchParam = params.get('search') || '';
-                if (searchParam) {
-                    document.getElementById('searchInput').value = searchParam;
-                }
                 renderTracks(searchParam);
                 
             } catch (error) {
@@ -670,7 +652,6 @@
                 vetrinaContainer.style.display = 'block';
                 const params = new URLSearchParams(window.location.search);
                 const lang = params.get('lang') || 'it';
-                const testoCondividi = (traduzioni[lang] && traduzioni[lang].share_btn) ? traduzioni[lang].share_btn : "Manda";
                 const testoCopia = (traduzioni[lang] && traduzioni[lang].copy_btn) ? traduzioni[lang].copy_btn : "Copia";
 
                 const htmlVetrina = basiRecenti.map(b => {
@@ -713,6 +694,8 @@
 
         window.setFilter = function(isNews) {
             isNewsFilterActive = isNews;
+            isFavFilterActive = false;
+            document.getElementById('btnFilterFav').classList.remove('active');
             if(isNews) {
                 document.getElementById('btnFilterNews').classList.add('active');
                 document.getElementById('btnFilterAll').classList.remove('active');
@@ -1187,9 +1170,9 @@ Canta al massimo livello!`;
 
         const traduzioni = {
             it: { 
-                copy_btn: "Copia", btn_karaoke: "🎤 Karaoke", btn_inediti: "🎧 Inediti", btn_basi_inediti: "🎙️ Karaoke Inediti", btn_fav: "⭐ Preferiti",
+                copy_btn: "Copia", btn_karaoke: "🎤 Karaoke", btn_basi_inediti: "🎙️ Karaoke Inediti", btn_fav: "⭐ Preferiti",
                 b1: "Home", b2: "Video Guida", b3: "Catalogo", b5: "Contatti",
-                c_title: "Archivio Ufficiale", search_ph: "Cerca brano o artista...", count_testo: "Totale basi: ", share_btn: "Manda", btn_all: "📂 Mostra Tutto", btn_news: "🔥 Novità (5 gg)", widget_copies: "Copie:", qr_text: "Inquadra il QR Code da PC:",
+                c_title: "Archivio Ufficiale", search_ph: "Cerca brano o artista...", count_testo: "Totale basi: ", btn_all: "📂 Mostra Tutto", btn_news: "🔥 Novità (5 gg)", widget_copies: "Copie:",
                 banner_text: "Ascolta gli inediti completi in Alta Definizione:",
                 banner_btn: "▶️ Canale YouTube Ufficiale",
                 m_content: `<h2>MAU•SCORPIO•EDITION: La voce merita rispetto.</h2>
@@ -1250,17 +1233,12 @@ Canta al massimo livello!`;
                     
                     <button type="button" class="btn-invia-richiesta" id="btnInviaRichiesta" onclick="inviaRichiestaBrano()">Invia Richiesta</button>
                     <div id="esitoRichiesta" class="richiesta-esito"></div>
-                </div>
-
-                <div style="text-align: center; margin-top: 30px;">
-                    <p style="color: #888; font-size: 0.85em; margin-bottom: 8px;">Per collaborazioni o comunicazioni generali:</p>
-                    <a href="https://wa.me/393534099223?text=Ciao%20Maurizio!%20Ti%20scrivo%20dal%20catalogo%20Scorpio%20Edition%20per%20informazioni%20generali." target="_blank" style="display: inline-block; background-color: transparent; border: 1px solid #25D366; color: #25D366; padding: 8px 18px; text-decoration: none; font-weight: 600; border-radius: 20px; font-size: 0.85em;">💬 Scrivimi su WhatsApp</a>
                 </div>`
             },
             en: { 
-                copy_btn: "Copy", btn_karaoke: "🎤 Karaoke", btn_inediti: "🎧 Originals", btn_basi_inediti: "🎙️ Karaoke Originals", btn_fav: "⭐ Favorites",
+                copy_btn: "Copy", btn_karaoke: "🎤 Karaoke", btn_basi_inediti: "🎙️ Karaoke Originals", btn_fav: "⭐ Favorites",
                 b1: "Home", b2: "Video Guide", b3: "Catalog", b5: "Contact",
-                c_title: "Official Catalog", search_ph: "Search song or artist...", count_testo: "Total tracks: ", share_btn: "Share", btn_all: "📂 Show All", btn_news: "🔥 New (5 days)", widget_copies: "Copies:", qr_text: "Scan the QR Code from your PC:",
+                c_title: "Official Catalog", search_ph: "Search song or artist...", count_testo: "Total tracks: ", btn_all: "📂 Show All", btn_news: "🔥 New (5 days)", widget_copies: "Copies:",
                 banner_text: "Listen to the full original tracks in High Definition:",
                 banner_btn: "▶️ Official YouTube Channel",
                 m_content: `<h2>MAU•SCORPIO•EDITION: Your voice deserves respect.</h2>
@@ -1321,17 +1299,12 @@ Canta al massimo livello!`;
                     
                     <button type="button" class="btn-invia-richiesta" id="btnInviaRichiesta" onclick="inviaRichiestaBrano()">Send Request</button>
                     <div id="esitoRichiesta" class="richiesta-esito"></div>
-                </div>
-
-                <div style="text-align: center; margin-top: 30px;">
-                    <p style="color: #888; font-size: 0.85em; margin-bottom: 8px;">For collaborations or general inquiries:</p>
-                    <a href="https://wa.me/393534099223?text=Hi%20Maurizio!%20I%27m%20writing%20from%20the%20Scorpio%20Edition%20catalog%20for%20general%20inquiries." target="_blank" style="display: inline-block; background-color: transparent; border: 1px solid #25D366; color: #25D366; padding: 8px 18px; text-decoration: none; font-weight: 600; border-radius: 20px; font-size: 0.85em;">💬 Message me on WhatsApp</a>
                 </div>`
             },
             es: { 
-                copy_btn: "Copiar", btn_karaoke: "🎤 Karaoke", btn_inediti: "🎧 Inéditos", btn_basi_inediti: "🎙️ Karaoke Inéditos", btn_fav: "⭐ Favoritos",
+                copy_btn: "Copiar", btn_karaoke: "🎤 Karaoke", btn_basi_inediti: "🎙️ Karaoke Inéditos", btn_fav: "⭐ Favoritos",
                 b1: "Home", b2: "Video Guía", b3: "Catálogo", b5: "Contacto",
-                c_title: "Archivo Oficial", search_ph: "Buscar canción o artista...", count_testo: "Pistas totales: ", share_btn: "Enviar", btn_all: "📂 Mostrar Todo", btn_news: "🔥 Novedades (5 d)", widget_copies: "Copias:", qr_text: "Escanea el código QR desde tu PC:",
+                c_title: "Archivo Oficial", search_ph: "Buscar canción o artista...", count_testo: "Pistas totales: ", btn_all: "📂 Mostrar Todo", btn_news: "🔥 Novedades (5 d)", widget_copies: "Copias:",
                 banner_text: "Escucha los temas inéditos completos en Alta Definición:",
                 banner_btn: "▶️ Canal Oficial de YouTube",
                 m_content: `<h2>MAU•SCORPIO•EDITION: Tu voz merece respeto.</h2>
@@ -1392,17 +1365,12 @@ Canta al massimo livello!`;
                     
                     <button type="button" class="btn-invia-richiesta" id="btnInviaRichiesta" onclick="inviaRichiestaBrano()">Enviar Solicitud</button>
                     <div id="esitoRichiesta" class="richiesta-esito"></div>
-                </div>
-
-                <div style="text-align: center; margin-top: 30px;">
-                    <p style="color: #888; font-size: 0.85em; margin-bottom: 8px;">Para colaboraciones o consultas generales:</p>
-                    <a href="https://wa.me/393534099223?text=%C2%A1Hola%20Maurizio!%20Te%20escribo%20desde%20el%20cat%C3%A1logo%20Scorpio%20Edition%20para%20consultas%20generales." target="_blank" style="display: inline-block; background-color: transparent; border: 1px solid #25D366; color: #25D366; padding: 8px 18px; text-decoration: none; font-weight: 600; border-radius: 20px; font-size: 0.85em;">💬 Escríbeme por WhatsApp</a>
                 </div>`
             },
             fr: { 
-                copy_btn: "Copier", btn_karaoke: "🎤 Karaoké", btn_inediti: "🎧 Inédits", btn_basi_inediti: "🎙️ Karaoké Inédits", btn_fav: "⭐ Favoris",
+                copy_btn: "Copier", btn_karaoke: "🎤 Karaoké", btn_basi_inediti: "🎙️ Karaoké Inédits", btn_fav: "⭐ Favoris",
                 b1: "Home", b2: "Guide Vidéo", b3: "Catalogue", b5: "Contact",
-                c_title: "Archive Officielle", search_ph: "Rechercher une chanson ou un artiste...", count_testo: "Pistes totales : ", share_btn: "Partager", btn_all: "📂 Tout Afficher", btn_news: "🔥 Nouveautés (5 j)", widget_copies: "Copies :", qr_text: "Scannez le code QR depuis votre PC :",
+                c_title: "Archive Officielle", search_ph: "Rechercher une chanson ou un artiste...", count_testo: "Pistes totales : ", btn_all: "📂 Tout Afficher", btn_news: "🔥 Nouveautés (5 j)", widget_copies: "Copies :",
                 banner_text: "Écoutez les morceaux originaux complets en Haute Définition :",
                 banner_btn: "▶️ Chaîne YouTube Officielle",
                 m_content: `<h2>MAU•SCORPIO•EDITION : Ta voix mérite le respect.</h2>
@@ -1463,17 +1431,12 @@ Canta al massimo livello!`;
                     
                     <button type="button" class="btn-invia-richiesta" id="btnInviaRichiesta" onclick="inviaRichiestaBrano()">Envoyer la Demande</button>
                     <div id="esitoRichiesta" class="richiesta-esito"></div>
-                </div>
-
-                <div style="text-align: center; margin-top: 30px;">
-                    <p style="color: #888; font-size: 0.85em; margin-bottom: 8px;">Pour collaborations ou demandes générales :</p>
-                    <a href="https://wa.me/393534099223?text=Salut%20Maurizio%20!%20Je%20t%27%C3%A9cris%20depuis%20le%20catalogue%20Scorpio%20Edition%20pour%20des%20demandes%20g%C3%A9n%C3%A9rales." target="_blank" style="display: inline-block; background-color: transparent; border: 1px solid #25D366; color: #25D366; padding: 8px 18px; text-decoration: none; font-weight: 600; border-radius: 20px; font-size: 0.85em;">💬 Écris-moi sur WhatsApp</a>
                 </div>`
             },
             de: { 
-                copy_btn: "Kopieren", btn_karaoke: "🎤 Karaoke", btn_inediti: "🎧 Originale", btn_basi_inediti: "🎙️ Karaoke Originale", btn_fav: "⭐ Favoriten",
+                copy_btn: "Kopieren", btn_karaoke: "🎤 Karaoke", btn_basi_inediti: "🎙️ Karaoke Originale", btn_fav: "⭐ Favoriten",
                 b1: "Home", b2: "Video-Anleitung", b3: "Katalog", b5: "Kontakt",
-                c_title: "Offizielles Archiv", search_ph: "Song oder Künstler suchen...", count_testo: "Gesamte Playbacks: ", share_btn: "Teilen", btn_all: "📂 Alles Zeigen", btn_news: "🔥 Neuheiten (5 T)", widget_copies: "Kopien:", qr_text: "Scanne den QR-Code vom PC aus:",
+                c_title: "Offizielles Archiv", search_ph: "Song oder Künstler suchen...", count_testo: "Gesamte Playbacks: ", btn_all: "📂 Alles Zeigen", btn_news: "🔥 Neuheiten (5 T)", widget_copies: "Kopien:",
                 banner_text: "Höre dir die vollständigen Originale in High Definition an:",
                 banner_btn: "▶️ Offizieller YouTube-Kanal",
                 m_content: `<h2>MAU•SCORPIO•EDITION: Deine Stimme verdient Respekt.</h2>
@@ -1534,11 +1497,6 @@ Canta al massimo livello!`;
                     
                     <button type="button" class="btn-invia-richiesta" id="btnInviaRichiesta" onclick="inviaRichiestaBrano()">Anfrage Senden</button>
                     <div id="esitoRichiesta" class="richiesta-esito"></div>
-                </div>
-
-                <div style="text-align: center; margin-top: 30px;">
-                    <p style="color: #888; font-size: 0.85em; margin-bottom: 8px;">Für Zusammenarbeit oder allgemeine Anfragen:</p>
-                    <a href="https://wa.me/393534099223?text=Hallo%20Maurizio!%20Ich%20schreibe%20aus%20dem%20Scorpio%20Edition%20Katalog%20f%C3%5C%FCr%20allgemeine%20Anfragen." target="_blank" style="display: inline-block; background-color: transparent; border: 1px solid #25D366; color: #25D366; padding: 8px 18px; text-decoration: none; font-weight: 600; border-radius: 20px; font-size: 0.85em;">💬 Schreib mir auf WhatsApp</a>
                 </div>`
             }
         };
@@ -1580,7 +1538,6 @@ Canta al massimo livello!`;
             document.getElementById('copyWidgetText').innerText = data.widget_copies || "Copie:";
             
             document.getElementById('contatti-content').innerHTML = data.contatti_testo;
-            document.getElementById('testo-qr').innerText = data.qr_text;
             document.getElementById('testoBannerInediti').innerText = data.banner_text;
             document.getElementById('btnBannerInediti').innerText = data.banner_btn;
             

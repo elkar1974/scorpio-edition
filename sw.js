@@ -1,11 +1,10 @@
-const CACHE_NAME = 'scorpio-edition-cache-v85';
+const CACHE_NAME = 'scorpio-edition-cache-v86';
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
     './catalogo.html',
     './manifest.json',
     './logo_scorpio.png',
-    './qr_whatsapp.jpg',
     './scorpio_database.json'
 ];
 
