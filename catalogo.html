@@ -65,8 +65,6 @@
     -webkit-backdrop-filter: blur(15px); 
     z-index: 990; padding: 15px 0; border-bottom: 2px solid #ffcc00; margin-bottom: 20px; 
 }
-        /* iPhone/iPad: barra sganciata mentre si scrive, cosi' il cursore resta nel riquadro */
-        .sticky-header.sto-scrivendo { position: relative; top: 0; }
         .search-wrapper {
             position: relative;
             width: 100%;
@@ -755,20 +753,13 @@
             }, 0);
         }
 
-        // iPhone/iPad: sgancia la barra durante la scrittura (difetto del cursore di Safari)
-        const isDispositivoIos = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        if (isDispositivoIos) {
-            const barraRicerca = document.querySelector('.sticky-header');
+        // Solo iPhone/iPad: casella di testo normale, per il cursore spostato di Safari
+        if (/iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
             const campoRicerca = document.getElementById('cerca');
-            let timerBarra;
-            campoRicerca.addEventListener('focus', () => {
-                clearTimeout(timerBarra);
-                barraRicerca.classList.add('sto-scrivendo');
-                window.scrollTo(0, 0);
-            });
-            campoRicerca.addEventListener('blur', () => {
-                timerBarra = setTimeout(() => barraRicerca.classList.remove('sto-scrivendo'), 300);
-            });
+            campoRicerca.type = 'text';
+            campoRicerca.setAttribute('enterkeyhint', 'search');
+            campoRicerca.removeAttribute('onfocus');
+            campoRicerca.style.transition = 'none';
         }
 
         window.setFilterFav = function() {
