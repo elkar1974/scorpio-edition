@@ -196,16 +196,7 @@
         
         .messaggio-errore { color: #ff4444; text-align: center; font-weight: bold; padding: 20px; border: 1px solid #ff4444; border-radius: 5px; background: rgba(255, 0, 0, 0.1); margin-top: 20px; }
         
-        .copy-counter-widget { position: fixed; bottom: 30px; left: 30px; background: rgba(15, 15, 15, 0.9); border: 1px solid rgba(255, 204, 0, 0.3); color: #ccc; padding: 8px 18px; border-radius: 30px; font-size: 0.85em; z-index: 998; box-shadow: 0 4px 15px rgba(0,0,0,0.6); display: flex; align-items: center; gap: 8px; backdrop-filter: blur(5px); }
-        .copy-counter-widget span#copyWidgetNum { color: #ffcc00; font-weight: bold; font-size: 1.1em; letter-spacing: 0.5px; }
-        .copy-counter-widget svg { width: 16px; height: 16px; fill: #ffcc00; }
         
-        @keyframes pulse-gold {
-            0% { transform: scale(1); box-shadow: 0 4px 15px rgba(0,0,0,0.6); }
-            50% { transform: scale(1.08); box-shadow: 0 0 20px rgba(255,204,0,0.8); border-color: #ffcc00; }
-            100% { transform: scale(1); box-shadow: 0 4px 15px rgba(0,0,0,0.6); }
-        }
-        .pulse-anim { animation: pulse-gold 0.4s ease; }
         @keyframes pop-text {
             0% { transform: scale(1); }
             50% { transform: scale(1.15); color: #ffffff; text-shadow: 0 0 10px #ffcc00; }
@@ -275,8 +266,6 @@
             .share-btn img { width: 32px; height: 32px; object-fit: contain; border-radius: 4px; display: block; }
             #backToTopBtn { bottom: 20px; right: 20px; width: 45px; height: 45px; font-size: 1.3em; }
             
-            .copy-counter-widget { bottom: 20px; left: 15px; padding: 6px 12px; font-size: 0.75em; }
-            .copy-counter-widget svg { width: 14px; height: 14px; }
         }
         .toast-notifica {
             position: fixed;
@@ -400,6 +389,11 @@
         .ric-esito > span { display: block; color: #fff; }
         .ric-esito small { display: block; color: #cfead8; font-weight: normal; font-size: 0.9em; margin-top: 4px; }
         .ric-esito .track-item { text-align: left; margin: 12px 0 0; }
+        .invito { margin: 16px 0 4px; padding: 14px; border: 1px solid rgba(255, 204, 0, 0.4); border-radius: 12px; background: rgba(255, 204, 0, 0.06); color: #fff; font-weight: normal; font-size: 0.95em; line-height: 1.5; text-align: center; overflow-wrap: normal; }
+        .invito p { margin: 0; }
+        .invito button { display: block; margin: 12px auto 8px; min-height: 46px; padding: 0 20px; background: none; border: 2px solid #ffcc00; border-radius: 8px; color: #ffcc00; font: inherit; font-weight: 800; cursor: pointer; }
+        .invito i { color: #ffcc00; }
+        .avviso-arrivata .invito { margin: 10px 0 8px; padding: 10px 12px; font-size: 0.88em; }
         .ric-link { background: none; border: none; color: #ffcc00; font: inherit; text-decoration: underline; cursor: pointer; padding: 10px; margin-top: 6px; }
         .pagina h3.ric-titolo-lista { font-size: 1.15em; margin: 30px 0 14px; }
         .riquadro-vuoto { margin: 22px 0; padding: 26px 18px; text-align: center; background: rgba(20, 20, 20, 0.9); border: 1px solid #333; border-radius: 14px; }
@@ -417,7 +411,6 @@
         .avviso-ruota.visibile { display: flex; }
         .avviso-ruota b { font-size: 3em; line-height: 1; }
         .btn-grande, .btn-invia-richiesta, .ric-suggerimenti button { -webkit-tap-highlight-color: transparent; }
-        body:has(#catalogo.attiva .btn-grande) .copy-counter-widget { display: none; }
         .riga-forse { margin: 22px 0 0; text-align: center; color: #ddd; }
         .riga-forse button { display: block; width: 100%; margin-top: 10px; padding: 14px; background: rgba(255, 204, 0, 0.1); border: 2px solid #ffcc00; border-radius: 12px; color: #ffcc00; font: 800 1.15em 'Montserrat', sans-serif; text-transform: capitalize; cursor: pointer; overflow-wrap: anywhere; }
 .box-highlight {
@@ -443,7 +436,6 @@
         .icon-inline { width: 18px; height: 18px; vertical-align: middle; margin: 0 4px; transform: translateY(-2px); }
     </style>
 
-<script defer src="https://cloud.umami.is/script.js" data-website-id="5b9047a4-c276-426b-8fa8-ceef3d41a2cd"></script>
 </head>
 <body>
 
@@ -531,12 +523,6 @@
         </div>
     </div>
 
-    <div id="copyCounterWidget" class="copy-counter-widget">
-        <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
-        <span id="copyWidgetText">Copie:</span>
-        <span id="copyWidgetNum">0</span>
-    </div>
-
     <button id="backToTopBtn" onclick="window.scrollToTop()">▲</button>
     <div id="toastNotifica" class="toast-notifica"></div>
     <div id="avvisoArrivata" class="avviso-arrivata" role="status"></div>
@@ -601,20 +587,6 @@
                 if (btn) btn.style.display = 'inline-flex'; 
             }, 500);
         } 
-
-        let baseCopiesStorage = parseInt(localStorage.getItem('scorpio_local_copies') || '0');
-        
-        function aggiornaContatoreCopie() {
-            let timeFactor = Math.floor((Date.now() - new Date("2025-01-01").getTime()) / (1000 * 60 * 15));
-            let totalCopies = 14500 + timeFactor + baseCopiesStorage;
-            
-            document.getElementById('copyWidgetNum').innerText = totalCopies.toLocaleString('it-IT');
-            
-            const widget = document.getElementById('copyCounterWidget');
-            widget.classList.remove('pulse-anim');
-            void widget.offsetWidth; 
-            widget.classList.add('pulse-anim');
-        }
 
         function parseScorpioDate(dateString) {
             if (!dateString) return new Date(0);
@@ -685,7 +657,6 @@
 
                 const htmlVetrina = basiRecenti.map(b => {
                     const testoSicuro = b.copiaTesto.replace(/&/g, "&amp;").replace(/'/g, "\\'").replace(/"/g, "&quot;");
-                    const titoloCondivisione = b.titolo.replace(/\(.*?\)/g, '').replace(/\[.*?\]/g, '').trim().replace(/'/g, "\\'").replace(/"/g, "&quot;");
                     
                     return `
                         <div class="track-item">
@@ -694,7 +665,7 @@
                                 <div class="title-col">${b.titolo} <span class="news-tag">NEWS</span> <span class="hq-badge">HQ</span></div>
                             </div>
                             <button class="copy-btn" onclick="window.copia('${testoSicuro}')">${testoCopia}</button>
-                            <button class="share-btn" onclick="window.condividi('${titoloCondivisione}')">
+                            <button class="share-btn" onclick="window.condividi('icona')">
     <img src="starmaker.png" alt="StarMaker">
 </button>
                         </div>
@@ -891,7 +862,6 @@
                 }
                 
                 const testoSicuro = b.copiaTesto.replace(/&/g, "&amp;").replace(/'/g, "\\'").replace(/"/g, "&quot;");
-                const titoloCondivisione = b.titolo.replace(/\(.*?\)/g, '').replace(/\[.*?\]/g, '').trim().replace(/'/g, "\\'").replace(/"/g, "&quot;");
                 const favClass = preferiti.includes(b.copiaTesto) ? 'attivo' : '';
                 
                 return `
@@ -904,7 +874,7 @@
                             </div>
                         </div>
                         <button class="copy-btn" onclick="window.copia('${testoSicuro}')">${testoCopia}</button>
-                        <button class="share-btn" onclick="window.condividi('${titoloCondivisione}')">
+                        <button class="share-btn" onclick="window.condividi('icona')">
                             <img src="starmaker.png" alt="StarMaker">
                         </button>
                     </div>
@@ -1015,7 +985,7 @@
                 <button class="copy-btn">${sicuro((traduzioni[linguaSito] || traduzioni.it).copy_btn)}</button>
                 <button class="share-btn"><img src="starmaker.png" alt="StarMaker"></button>`;
             riga.querySelector('.copy-btn').onclick = () => window.copia(b.copiaTesto);
-            riga.querySelector('.share-btn').onclick = () => window.condividi(b.titolo.replace(/\(.*?\)|\[.*?\]/g, '').trim());
+            riga.querySelector('.share-btn').onclick = () => window.condividi('icona');
             return riga;
         }
 
@@ -1226,12 +1196,12 @@
 
                 mieRichieste.push({ t: titolo, a: artista, c: dati.codice });
                 salvaMieRichieste();
-                if (window.umami) window.umami.track('Richiesta Brano In-App', { artista: artista, brano: titolo });
                 elemento('ricModulo').style.display = 'none';
                 const esito = mostraEsito('ok', `✅ ${sicuro(t.ok)}<span>${sicuro(artista)} – ${sicuro(titolo)}</span><small>${sicuro(t.ok2)}</small>`);
                 const altra = document.createElement('button');
                 altra.type = 'button'; altra.className = 'ric-link'; altra.innerText = t.altra;
                 altra.onclick = mostraModulo;
+                esito.appendChild(invito(false));
                 esito.appendChild(altra);
                 window.scrollTo(0, 0);
             } catch (errore) {
@@ -1272,6 +1242,20 @@
             elemento('ricAltre').style.display = arrivate.length > quante ? 'inline-block' : 'none';
         }
 
+        // ---- Invito a far conoscere il sito: facoltativo, un pulsante e basta ----
+        function invito(breve) {
+            const t = testiRic(), riquadro = document.createElement('div');
+            riquadro.className = 'invito';
+            riquadro.innerHTML = breve ? `<p>${t.inv2}</p>` : `<p>${t.inv1}<br>${t.inv2}<br>${t.inv3}</p>`;
+            const copia = document.createElement('button');
+            copia.type = 'button';
+            copia.innerText = t.inv_btn;
+            copia.onclick = () => window.condividi(breve ? 'arrivata' : 'richiesta');
+            riquadro.appendChild(copia);
+            if (!breve) riquadro.insertAdjacentHTML('beforeend', '<i>Maurizio</i>');
+            return riquadro;
+        }
+
         // ---- Avviso a chi aveva chiesto una canzone che Maurizio ha confermato ----
         async function controllaMieRichieste() {
             if (!mieRichieste.length) return;
@@ -1296,6 +1280,7 @@
                 });
                 avviso.appendChild(riga);
             });
+            avviso.appendChild(invito(true));
             avviso.querySelector('.chiudi').onclick = () => { togli(pronte.map(x => x.r)); avviso.style.display = 'none'; };
             avviso.style.display = 'block';
         }
@@ -1311,6 +1296,34 @@
         if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', controllaRotazione);
         controllaRotazione();
 
+        // Statistiche per l'app di Maurizio: che cosa, da che terminale e fuso orario. Nessun dato sulla persona.
+        function terminale() {
+            const ua = navigator.userAgent;
+            if (/iPhone|iPod/.test(ua)) return 'iPhone';
+            if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'iPad';
+            if (/Android/.test(ua)) return 'Android';
+            if (/Windows/.test(ua)) return 'PC Windows';
+            if (/Macintosh/.test(ua)) return 'Mac';
+            return 'Altro';
+        }
+        function segna(cosa, dettaglio) {
+            try {
+                fetch(INDIRIZZO_RICHIESTE, {
+                    method: 'POST',
+                    keepalive: true,
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ azione: 'segna', cosa, dettaglio, terminale: terminale(), fuso: Intl.DateTimeFormat().resolvedOptions().timeZone || '' })
+                }).catch(() => {});
+            } catch (e) {}
+        }
+        // Una visita sola finche' la pagina resta aperta, anche se viene ricaricata
+        try {
+            if (!sessionStorage.getItem('scorpio_visita')) {
+                sessionStorage.setItem('scorpio_visita', '1');
+                segna('visita', '');
+            }
+        } catch (e) {}
+
         window.copia = function(text) {
             try {
                 const nota = document.createElement('div');
@@ -1325,14 +1338,7 @@
             } catch (e) {}
 
             navigator.clipboard.writeText(text);
-            
-            if (window.umami) {
-                window.umami.track('Copia Brano', { brano: text });
-            }
-            
-            baseCopiesStorage++;
-            localStorage.setItem('scorpio_local_copies', baseCopiesStorage);
-            aggiornaContatoreCopie();
+            segna('copia', text);
 
             const params = new URLSearchParams(window.location.search);
             const lang = params.get('lang') || 'it';
@@ -1346,10 +1352,8 @@
             mostraToast(messaggio);
         };
 
-        window.condividi = function(titolo) {
-            if (window.umami) {
-                window.umami.track('Copia Messaggio StarMaker', { brano: titolo });
-            }
+        window.condividi = function(punto) {
+            segna('messaggio', punto);
             
             const params = new URLSearchParams(window.location.search);
             const lang = params.get('lang') || 'it';
@@ -1358,110 +1362,81 @@
             const formatoLocale = (lang === 'en') ? 'en-US' : (lang === 'de') ? 'de-DE' : (lang === 'fr') ? 'fr-FR' : 'it-IT';
             const totaleFormattato = bloccoBasi.toLocaleString(formatoLocale);
             
-            let messaggio = "";
-            let messaggioToast = "";
-            
-            if (lang === 'en') {
-                messaggio = `🎤 READY TO LEVEL UP ON STARMAKER?
+            // Neutro: chi canta lo manda a chi vuole, un amico o una room
+            const testi = {
+                it: {
+                    messaggio: `🎤 Per cantare su StarMaker
+uso le basi di Scorpio Edition.
+Sono più di ${totaleFormattato}, gratis.
 
-Your voice deserves studio dynamics,
-impeccable arrangements
-and millimetric sync.
+🦂 scorpio-edition.com
 
-Search on Google:
-👉 scorpio edition
+🔎 Oppure su Google
+cerca: Scorpio Edition
 
-Explore the catalog with:
-🔥 OVER ${totaleFormattato} TRACKS 🔥
-constantly expanding!
+Se manca una canzone,
+si può chiedere lì.`,
+                    avviso: "Messaggio copiato! Incollalo dove vuoi. Grazie!"
+                },
+                en: {
+                    messaggio: `🎤 To sing on StarMaker
+I use Scorpio Edition tracks.
+Over ${totaleFormattato}, all free.
 
-Tap COPY on your favorite track
-and PASTE directly into StarMaker.
+🦂 scorpio-edition.com
 
-Sing at the highest level!`;
-                messaggioToast = "PASTE in Family, groups, followers... Thanks for the help!";
-                
-            } else if (lang === 'es') {
-                messaggio = `🎤 ¿LISTO PARA DAR EL SALTO EN STARMAKER?
+🔎 Or on Google
+search: Scorpio Edition
 
-Tu voz merece dinámica de estudio,
-arreglos impecables
-y sincronización milimétrica.
+If a song is missing,
+you can request it there.`,
+                    avviso: "Message copied! Paste it wherever you like. Thank you!"
+                },
+                es: {
+                    messaggio: `🎤 Para cantar en StarMaker
+uso las pistas de Scorpio Edition.
+Son más de ${totaleFormattato}, gratis.
 
-Busca en Google:
-👉 scorpio edition
+🦂 scorpio-edition.com
 
-Entra al catálogo con:
-🔥 ¡MÁS DE ${totaleFormattato} PISTAS! 🔥
-¡en constante crecimiento!
+🔎 O en Google
+busca: Scorpio Edition
 
-Toca COPIAR en tu tema favorito
-y dale a PEGAR en StarMaker.
+Si falta una canción,
+se puede pedir allí.`,
+                    avviso: "¡Mensaje copiado! Pégalo donde quieras. ¡Gracias!"
+                },
+                fr: {
+                    messaggio: `🎤 Pour chanter sur StarMaker
+j'utilise les playbacks de Scorpio Edition.
+Plus de ${totaleFormattato}, gratuits.
 
-¡Canta al máximo nivel!`;
-                messaggioToast = "¡PEGA en Family, grupos, seguidores... Gracias por la ayuda!";
-                
-            } else if (lang === 'fr') {
-                messaggio = `🎤 PRÊT À PASSER UN CAP SUR STARMAKER ?
+🦂 scorpio-edition.com
 
-Ta voix mérite une dynamique studio,
-des arrangements impeccables
-et une synchronisation au millimètre.
+🔎 Ou sur Google
+cherchez : Scorpio Edition
 
-Recherche sur Google :
-👉 scorpio edition
+S'il manque une chanson,
+on peut la demander là-bas.`,
+                    avviso: "Message copié ! Collez-le où vous voulez. Merci !"
+                },
+                de: {
+                    messaggio: `🎤 Zum Singen auf StarMaker
+nutze ich die Playbacks von Scorpio Edition.
+Über ${totaleFormattato}, kostenlos.
 
-Découvre le catalogue avec :
-🔥 PLUS DE ${totaleFormattato} BANDES-SON 🔥
-en constante évolution !
+🦂 scorpio-edition.com
 
-Touche COPIER sur ton titre préféré
-et COLLE directement sur StarMaker.
+🔎 Oder bei Google
+suchen: Scorpio Edition
 
-Chante au plus haut niveau !`;
-                messaggioToast = "COLLEZ dans Family, groupes, followers... Merci pour l'aide !";
-                
-            } else if (lang === 'de') {
-                messaggio = `🎤 BEREIT FÜR DAS NÄCHSTE LEVEL AUF STARMAKER?
+Fehlt ein Song?
+Dort kann man ihn sich wünschen.`,
+                    avviso: "Nachricht kopiert! Füge sie ein, wo du willst. Danke!"
+                }
+            };
+            const { messaggio, avviso: messaggioToast } = testi[lang] || testi.it;
 
-Deine Stimme verdient Studio-Dynamik,
-makellose Arrangements
-und millimetergenaue Synchronisation.
-
-Suche auf Google:
-👉 scorpio edition
-
-Entdecke den Katalog mit:
-🔥 ÜBER ${totaleFormattato} PLAYBACKS 🔥
-ständig wachsend!
-
-Tippe bei deinem Song auf KOPIEREN
-und füge ihn direkt in StarMaker EIN.
-
-Singe auf höchstem Niveau!`;
-                messaggioToast = "EINFÜGEN in Family, Gruppen, Follower... Danke für die Hilfe!";
-                
-            } else {
-                messaggio = `🎤 VUOI FARE IL SALTO DI QUALITÀ SU STARMAKER?
-
-La tua voce merita arrangiamenti impeccabili,
-dinamica professionale
-e sincronizzazione millimetrica.
-
-Cerca subito su Google:
-👉 scorpio edition
-
-Entra nel catalogo con:
-🔥 OLTRE ${totaleFormattato} BASI 🔥
-in costante crescita!
-
-Tocca COPIA sul tuo brano
-e fai INCOLLA su StarMaker.
-
-Canta al massimo livello!`;
-                messaggioToast = "INCOLLA in Family, gruppi, follower... Grazie per l'aiuto!";
-            }
-            
             navigator.clipboard.writeText(messaggio).then(() => {
                 mostraToast(messaggioToast);
             }).catch(() => {
@@ -1485,7 +1460,7 @@ Canta al massimo livello!`;
             it: { 
                 copy_btn: "Copia", btn_karaoke: "🎤 Karaoke", btn_inediti: "▶️ Inediti Scorpio", btn_fav: "⭐ Preferiti",
                 b1: "Home", b2: "Video Guida", b3: "Catalogo", b5: "🎵 Richiedi",
-                c_title: "Archivio Ufficiale", search_ph: "Cerca brano o artista...", count_testo: "Totale basi: ", btn_all: "📂 Mostra Tutto", btn_news: "🔥 Novità (5 gg)", widget_copies: "Copie:",
+                c_title: "Archivio Ufficiale", search_ph: "Cerca brano o artista...", count_testo: "Totale basi: ", btn_all: "📂 Mostra Tutto", btn_news: "🔥 Novità (5 gg)",
                 m_content: `<h2>MAU•SCORPIO•EDITION: La voce merita rispetto.</h2>
                 <blockquote>"Cantare su una base di qualità valorizza il canto. La tua voce merita rispetto."</blockquote>
                 <p>Questo è il principio su cui ho fondato <strong>MAU•SCORPIO•EDITION</strong>. Non mi limito a fornire file audio; metto a disposizione uno strumento di lavoro che eleva la performance artistica, garantendo la dignità tecnica che ogni cantante cerca.</p>
@@ -1532,6 +1507,10 @@ Canta al massimo livello!`;
                     ok: "Richiesta inviata!",
                     ok2: "Quando è pronta la trovi qui sotto e nel Catalogo.",
                     altra: "Chiedi un'altra canzone",
+                    inv1: "Grazie di cantare con le mie basi.",
+                    inv2: "Se ti va, fai conoscere <b>Scorpio Edition</b> a chi ama cantare.",
+                    inv3: "Il messaggio è già pronto.",
+                    inv_btn: "Copia il messaggio",
                     gia: "Ce l'abbiamo già!",
                     gia_no: "Non è questa? Invia lo stesso",
                     doppia: "Questa l'hai già chiesta: Maurizio l'ha ricevuta.",
@@ -1563,7 +1542,7 @@ Canta al massimo livello!`;
             en: { 
                 copy_btn: "Copy", btn_karaoke: "🎤 Karaoke", btn_inediti: "▶️ Scorpio Originals", btn_fav: "⭐ Favorites",
                 b1: "Home", b2: "Video Guide", b3: "Catalog", b5: "🎵 Request",
-                c_title: "Official Catalog", search_ph: "Search song or artist...", count_testo: "Total tracks: ", btn_all: "📂 Show All", btn_news: "🔥 New (5 days)", widget_copies: "Copies:",
+                c_title: "Official Catalog", search_ph: "Search song or artist...", count_testo: "Total tracks: ", btn_all: "📂 Show All", btn_news: "🔥 New (5 days)",
                 m_content: `<h2>MAU•SCORPIO•EDITION: Your voice deserves respect.</h2>
                 <blockquote>"Singing to a quality backing track enhances your singing. Your voice deserves respect."</blockquote>
                 <p>This is the principle upon which I founded <strong>MAU•SCORPIO•EDITION</strong>. I don't just provide audio files; I provide a tool that elevates artistic performance, ensuring the technical dignity every singer seeks.</p>
@@ -1610,6 +1589,10 @@ Canta al massimo livello!`;
                     ok: "Request sent!",
                     ok2: "When it's ready, you'll find it below and in the Catalog.",
                     altra: "Request another song",
+                    inv1: "Thank you for singing with my tracks.",
+                    inv2: "If you like, tell other singers about <b>Scorpio Edition</b>.",
+                    inv3: "The message is ready.",
+                    inv_btn: "Copy the message",
                     gia: "We already have it!",
                     gia_no: "Not this one? Send it anyway",
                     doppia: "You already asked for this one: Maurizio has received it.",
@@ -1641,7 +1624,7 @@ Canta al massimo livello!`;
             es: { 
                 copy_btn: "Copiar", btn_karaoke: "🎤 Karaoke", btn_inediti: "▶️ Inéditos Scorpio", btn_fav: "⭐ Favoritos",
                 b1: "Home", b2: "Video Guía", b3: "Catálogo", b5: "🎵 Pedir",
-                c_title: "Archivo Oficial", search_ph: "Buscar canción o artista...", count_testo: "Pistas totales: ", btn_all: "📂 Mostrar Todo", btn_news: "🔥 Novedades (5 d)", widget_copies: "Copias:",
+                c_title: "Archivo Oficial", search_ph: "Buscar canción o artista...", count_testo: "Pistas totales: ", btn_all: "📂 Mostrar Todo", btn_news: "🔥 Novedades (5 d)",
                 m_content: `<h2>MAU•SCORPIO•EDITION: Tu voz merece respeto.</h2>
                 <blockquote>"Cantar sobre una base de calidad realza el canto. Tu voz merece respeto."</blockquote>
                 <p>Este es el principio sobre el cual fundé <strong>MAU•SCORPIO•EDITION</strong>. No me limito a proporcionar archivos de audio; ofrezco una herramienta de trabajo que eleva la interpretación artística, garantizando la dignidad técnica que cada cantante busca.</p>
@@ -1688,6 +1671,10 @@ Canta al massimo livello!`;
                     ok: "¡Solicitud enviada!",
                     ok2: "Cuando esté lista, la encontrarás aquí abajo y en el Catálogo.",
                     altra: "Pedir otra canción",
+                    inv1: "Gracias por cantar con mis pistas.",
+                    inv2: "Si te apetece, da a conocer <b>Scorpio Edition</b> a quien ama cantar.",
+                    inv3: "El mensaje ya está listo.",
+                    inv_btn: "Copiar el mensaje",
                     gia: "¡Ya la tenemos!",
                     gia_no: "¿No es esta? Enviar igualmente",
                     doppia: "Ya la has pedido: Maurizio la ha recibido.",
@@ -1719,7 +1706,7 @@ Canta al massimo livello!`;
             fr: { 
                 copy_btn: "Copier", btn_karaoke: "🎤 Karaoké", btn_inediti: "▶️ Inédits Scorpio", btn_fav: "⭐ Favoris",
                 b1: "Home", b2: "Guide Vidéo", b3: "Catalogue", b5: "🎵 Demander",
-                c_title: "Archive Officielle", search_ph: "Rechercher une chanson ou un artiste...", count_testo: "Pistes totales : ", btn_all: "📂 Tout Afficher", btn_news: "🔥 Nouveautés (5 j)", widget_copies: "Copies :",
+                c_title: "Archive Officielle", search_ph: "Rechercher une chanson ou un artiste...", count_testo: "Pistes totales : ", btn_all: "📂 Tout Afficher", btn_news: "🔥 Nouveautés (5 j)",
                 m_content: `<h2>MAU•SCORPIO•EDITION : Ta voix mérite le respect.</h2>
                 <blockquote>"Chanter sur une base de qualité valorise le chant. Ta voix mérite le respect."</blockquote>
                 <p>C’est le principe sur lequel j’ai fondé <strong>MAU•SCORPIO•EDITION</strong>. Je ne me limite pas à fournir des fichiers audio ; je mets à disposition un outil de travail qui élève la performance artistique, garantissant la dignité technique que chaque chanteur recherche.</p>
@@ -1766,6 +1753,10 @@ Canta al massimo livello!`;
                     ok: "Demande envoyée !",
                     ok2: "Quand elle sera prête, tu la trouveras ci-dessous et dans le Catalogue.",
                     altra: "Demander une autre chanson",
+                    inv1: "Merci de chanter avec mes playbacks.",
+                    inv2: "Si tu veux, fais connaître <b>Scorpio Edition</b> à ceux qui aiment chanter.",
+                    inv3: "Le message est déjà prêt.",
+                    inv_btn: "Copier le message",
                     gia: "Nous l'avons déjà !",
                     gia_no: "Ce n'est pas celle-ci ? Envoyer quand même",
                     doppia: "Tu l'as déjà demandée : Maurizio l'a bien reçue.",
@@ -1797,7 +1788,7 @@ Canta al massimo livello!`;
             de: { 
                 copy_btn: "Kopieren", btn_karaoke: "🎤 Karaoke", btn_inediti: "▶️ Scorpio Originale", btn_fav: "⭐ Favoriten",
                 b1: "Home", b2: "Video-Anleitung", b3: "Katalog", b5: "🎵 Songwunsch",
-                c_title: "Offizielles Archiv", search_ph: "Song oder Künstler suchen...", count_testo: "Gesamte Playbacks: ", btn_all: "📂 Alles Zeigen", btn_news: "🔥 Neuheiten (5 T)", widget_copies: "Kopien:",
+                c_title: "Offizielles Archiv", search_ph: "Song oder Künstler suchen...", count_testo: "Gesamte Playbacks: ", btn_all: "📂 Alles Zeigen", btn_news: "🔥 Neuheiten (5 T)",
                 m_content: `<h2>MAU•SCORPIO•EDITION: Deine Stimme verdient Respekt.</h2>
                 <blockquote>"Auf einem hochwertigen Playback zu singen, wertet den Gesang auf. Deine Stimme verdient Respekt."</blockquote>
                 <p>Dies ist das Prinzip, auf dem ich <strong>MAU•SCORPIO•EDITION</strong> gegründet habe. Ich liefere nicht nur Audiodateien; ich stelle ein Arbeitswerkzeug zur Verfügung, das die künstlerische Darbietung hebt und die technische Qualität garantiert, die jeder Sänger sucht.</p>
@@ -1844,6 +1835,10 @@ Canta al massimo livello!`;
                     ok: "Anfrage gesendet!",
                     ok2: "Sobald er fertig ist, findest du ihn hier unten und im Katalog.",
                     altra: "Noch einen Song wünschen",
+                    inv1: "Danke, dass du mit meinen Playbacks singst.",
+                    inv2: "Wenn du magst, erzähl anderen, die gern singen, von <b>Scorpio Edition</b>.",
+                    inv3: "Die Nachricht ist schon fertig.",
+                    inv_btn: "Nachricht kopieren",
                     gia: "Den haben wir schon!",
                     gia_no: "Nicht dieser? Trotzdem senden",
                     doppia: "Den hast du dir schon gewünscht: Maurizio hat die Anfrage erhalten.",
@@ -1908,12 +1903,10 @@ Canta al massimo livello!`;
             
             document.getElementById('btnFilterAll').innerText = data.btn_all;
             document.getElementById('btnFilterNews').innerText = data.btn_news;
-            document.getElementById('copyWidgetText').innerText = data.widget_copies || "Copie:";
             
             preparaSezioneRichiedi();
             
             elemento('cerca').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
-            aggiornaContatoreCopie();
             if(typeof aggiornaContatoreFav === 'function') aggiornaContatoreFav();
 
             if (searchParam) {

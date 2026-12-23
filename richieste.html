@@ -51,6 +51,33 @@
         .sicuro div { display: flex; gap: 10px; margin-top: 12px; }
         .sicuro button { flex: 1; min-height: 50px; border-radius: 12px; border: 1px solid #5a5a66; background: #1b1b21; font-weight: 700; }
         .sicuro button.si { background: #c93b3b; border-color: #c93b3b; }
+        .copie { background: #14181f; border: 1px solid #3b4a63; border-radius: 16px; margin-bottom: 20px; overflow: hidden; }
+        .copie-cima { position: relative; display: block; width: 100%; min-height: 72px; padding: 12px 44px 12px 16px; background: none; border: none; text-align: left; }
+        .copie-cima strong { display: block; color: #9fc3ff; font-size: 15px; }
+        .copie-cima span { color: #dcdce2; font-size: 16px; }
+        .copie-cima b { font-size: 19px; color: #fff; }
+        .copie-cima::after, .voce-cima::after { content: '\25BC'; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: #9fc3ff; font-size: 14px; }
+        .copie-cima[aria-expanded=true]::after, .voce-cima[aria-expanded=true]::after { content: '\25B2'; }
+        .periodo { display: flex; gap: 8px; padding: 2px 16px 14px; }
+        .periodo button { flex: 1; min-height: 44px; border-radius: 10px; border: 1px solid #3b4a63; background: none; font-size: 15px; color: #dcdce2; }
+        .periodo button[aria-pressed=true] { background: #22304a; border-color: #6ea8ff; color: #fff; font-weight: 700; }
+        .voce { border-top: 1px solid #2a3342; }
+        .voce-cima { position: relative; display: block; width: 100%; min-height: 54px; padding: 8px 44px 8px 16px; background: none; border: none; text-align: left; color: #ffd21f; font-weight: 700; }
+        .voce-corpo { padding: 2px 16px 14px; }
+        .barra { margin-bottom: 11px; font-size: 15px; }
+        .barra div { display: flex; justify-content: space-between; gap: 12px; }
+        .barra div span { min-width: 0; overflow-wrap: anywhere; }
+        .barra i { display: block; height: 6px; border-radius: 3px; background: #6ea8ff; margin-top: 4px; }
+        .tre { display: flex; gap: 8px; margin: 2px 0 14px; }
+        .tre div { flex: 1; background: #1c2330; border-radius: 10px; padding: 10px 6px; text-align: center; }
+        .tre b { display: block; font-size: 22px; }
+        .tre small { color: #b5b5bf; font-size: 14px; }
+        .ultima { display: flex; gap: 12px; padding: 9px 0; font-size: 15px; }
+        .ultima + .ultima { border-top: 1px solid #2a3342; }
+        .ultima time { flex: none; width: 52px; color: #b5b5bf; }
+        .ultima span { min-width: 0; overflow-wrap: anywhere; }
+        .ultima small { display: block; color: #b5b5bf; font-size: 14px; margin-top: 2px; }
+        .voce-corpo p { margin: 4px 0; color: #b5b5bf; font-size: 15px; }
         .vuoto { text-align: center; color: #b5b5bf; padding: 60px 20px; font-size: 19px; }
         .vuoto b { display: block; font-size: 44px; margin-bottom: 8px; }
 
@@ -76,6 +103,7 @@
         <div class="testata"><h1>Richieste Scorpio</h1><button type="button" id="aggiorna">Aggiorna</button></div>
         <div class="stato" id="stato"></div>
         <div class="avviso" id="avviso" role="alert" hidden></div>
+        <section class="copie" id="copie" hidden></section>
         <div id="elenco"></div>
     </main>
 
@@ -298,6 +326,116 @@
             calcola();
         }
 
+        // ---------- Resoconto delle copie: solo da guardare ----------
+        let copie = memoria.leggi('copie');
+        let copieAperte = false, voceAperta = null, periodo = 'settimana';
+        const nomePaese = c => {
+            if (!c) return 'Non si sa';
+            try { return new Intl.DisplayNames(['it'], { type: 'region' }).of(c) || c; } catch (e) { return c; }
+        };
+        const numero = n => String(n || 0).replace(/\B(?=(\d{3})+$)/g, '.');
+        // Titolo e artista dal database; se la base non c'e' piu', il testo copiato com'era
+        function nomeBase(copiaTesto) {
+            const b = basi && basi.find(x => x.copiaTesto === copiaTesto);
+            return b ? b.titolo + ' – ' + b.artista : copiaTesto;
+        }
+        function quando(ms) {
+            const d = new Date(ms), ora = d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+            return d.toDateString() === new Date().toDateString() ? ora : d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' }) + ' ' + ora;
+        }
+        function barre(righe, nome) {
+            const box = document.createDocumentFragment(), max = Math.max(1, ...righe.map(x => x[1]));
+            righe.forEach(([k, n]) => {
+                const b = crea('div', 'barra'), testa = crea('div'), linea = crea('i');
+                testa.append(crea('span', '', nome(k)), crea('b', '', numero(n)));
+                linea.style.width = (n / max * 100) + '%';
+                if (n) linea.style.minWidth = '6px';
+                b.append(testa, linea);
+                box.appendChild(b);
+            });
+            return box;
+        }
+        function treNumeri(x) {
+            const box = crea('div', 'tre');
+            [[x.oggi, 'oggi'], [x.sette, '7 giorni'], [x.totali, 'in totale']].forEach(([n, nome]) => {
+                const c = crea('div');
+                c.append(crea('b', '', numero(n)), crea('small', '', nome));
+                box.appendChild(c);
+            });
+            return box;
+        }
+        // Mezzogiorno, cosi' il cambio dell'ora non sposta il giorno
+        const giorno = ms => {
+            const d = new Date(Number(ms) + 12 * 3600 * 1000);
+            return d.toDateString() === new Date().toDateString() ? 'oggi' : d.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric' });
+        };
+        const PUNTI = { icona: 'Icona StarMaker', richiesta: 'Dopo la richiesta', arrivata: 'Canzone arrivata' };
+        const VOCI = [
+            ['basi', 'Le più copiate', () => barre(copie[periodo].basi, nomeBase)],
+            ['ultime', 'Ultime copie', () => {
+                const box = document.createDocumentFragment();
+                copie.ultime.forEach(u => {
+                    const riga = crea('div', 'ultima'), testi = crea('span');
+                    testi.append(crea('b', '', nomeBase(u.base)), crea('small', '', u.dove + ' · ' + nomePaese(u.paese)));
+                    riga.append(crea('time', '', quando(u.quando)), testi);
+                    box.appendChild(riga);
+                });
+                return box;
+            }],
+            ['terminali', 'Da che terminale', () => barre(copie[periodo].terminali, k => k)],
+            ['paesi', 'Da quale Paese', () => barre(copie[periodo].paesi, nomePaese)],
+            ['visite', 'Visite', () => {
+                const box = document.createDocumentFragment();
+                box.append(treNumeri(copie.visite), barre(copie.visite.giorni, giorno));
+                return box;
+            }],
+            ['messaggi', 'Messaggi condivisi', () => {
+                const box = document.createDocumentFragment();
+                box.append(treNumeri(copie.messaggi), crea('p', '', 'Da quale punto'), barre(copie.messaggi.punti, k => PUNTI[k] || k));
+                return box;
+            }]
+        ];
+        function disegnaCopie() {
+            const box = el('copie');
+            box.hidden = !copie;
+            box.innerHTML = '';
+            if (!copie) return;
+            const cima = crea('button', 'copie-cima'), numeri = crea('span');
+            numeri.append(crea('b', '', numero(copie.oggi)), ' oggi · ', crea('b', '', numero(copie.sette)), ' in 7 giorni · ', crea('b', '', numero(copie.totali)), ' totali');
+            cima.append(crea('strong', '', 'Copie'), numeri);
+            cima.setAttribute('aria-expanded', copieAperte);
+            cima.onclick = () => { copieAperte = !copieAperte; voceAperta = null; disegnaCopie(); };
+            box.appendChild(cima);
+            if (!copieAperte) return;
+            const scelta = crea('div', 'periodo');
+            [['settimana', 'Ultimi 7 giorni'], ['sempre', copie.dal ? 'Dal ' + new Date(copie.dal).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' }) : 'Da sempre']].forEach(([k, nome]) => {
+                const b = crea('button', '', nome);
+                b.setAttribute('aria-pressed', periodo === k);
+                b.onclick = () => { periodo = k; disegnaCopie(); };
+                scelta.appendChild(b);
+            });
+            box.appendChild(scelta);
+            VOCI.forEach(([k, nome, contenuto]) => {
+                const voce = crea('div', 'voce'), testa = crea('button', 'voce-cima', nome), si = voceAperta === k;
+                testa.setAttribute('aria-expanded', si);
+                testa.onclick = () => { voceAperta = si ? null : k; disegnaCopie(); };
+                voce.appendChild(testa);
+                if (si) {
+                    const corpo = crea('div', 'voce-corpo'), dentro = contenuto();
+                    if (dentro.childNodes.length) corpo.appendChild(dentro); else corpo.appendChild(crea('p', '', 'Ancora nessuna copia in questo periodo.'));
+                    voce.appendChild(corpo);
+                }
+                box.appendChild(voce);
+            });
+        }
+        async function caricaCopie() {
+            try {
+                copie = await foglio({ azione: 'resoconto' });
+                memoria.scrivi('copie', copie);
+            } catch (e) { if (!chiave) return; }
+            disegnaCopie();
+        }
+
         // ---------- Azioni ----------
         let timerBarra = null;
         function mostraBarra(testo, annulla) {
@@ -363,8 +501,10 @@
             if (aggiornando || !chiave) return;
             aggiornando = true;
             mostraStato();
+            const conteggio = caricaCopie();
             const catalogo = caricaCatalogo().then(() => {
                 mostraStato();
+                if (copieAperte) disegnaCopie();
                 const t = document.querySelector('.tendina');
                 // Non disturbare se ha già scelto una base
                 if (t && !t.querySelector('.scelta')) t.ricalcola();
@@ -386,7 +526,7 @@
             } catch (e) {
                 if (chiave) avvisa(spiega(e) + (richieste.length ? ' Vedi l\'ultima lista ricordata.' : ''));
             }
-            await catalogo;
+            await Promise.all([catalogo, conteggio]);
             aggiornando = false;
             mostraStato();
         }
@@ -407,7 +547,10 @@
             chiave = null;
             memoria.togli('chiave');
             memoria.togli('lista');
+            memoria.togli('copie');
             richieste = [];
+            copie = null;
+            copieAperte = false;
             el('pannello').hidden = true;
             el('barra').hidden = true;
             el('porta').hidden = false;
@@ -418,6 +561,7 @@
             aggiornando = false;
             aggiorna();
             disegna();
+            disegnaCopie();
         }
         el('porta').onsubmit = async e => {
             e.preventDefault();
