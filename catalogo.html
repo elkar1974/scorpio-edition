@@ -252,8 +252,13 @@
             .navbar-fissa { height: 55px; justify-content: space-between; gap: 2px; padding: 0 6px; }
             .navbar-fissa button { font-size: clamp(9.5px, 3.05vw, 13.6px); letter-spacing: 0; padding: 8px 4px; }
             .toast-notifica { white-space: normal; width: max-content; max-width: 88vw; text-align: center; box-sizing: border-box; }
-            .sticky-header { top: 57px; padding: 10px 0; margin-bottom: 10px; } 
-            .search-box { padding: 12px 45px 12px 12px; margin-top: 5px; }
+            /* Sul telefono resta ferma solo la casella di ricerca: titolo e filtri scorrono via */
+            .sticky-header { display: contents; }
+            .search-wrapper { position: sticky; top: 55px; z-index: 990; margin: 5px 0 10px; padding: 8px 0; background: #0a0a0a; border-bottom: 2px solid #ffcc00; }
+            .search-box { padding: 12px 45px 12px 12px; }
+            #catalogo { overflow-anchor: none; }
+            #trackCount { width: fit-content; margin-left: auto; margin-right: auto; }
+            #trackList { min-height: calc(100vh - 225px); }
             
             .track-item { grid-template-columns: 1fr auto auto; text-align: left; gap: 10px; padding: 10px; width: 100%; box-sizing: border-box; }
             .meta-col { display: flex; flex-direction: column; gap: 4px; text-align: left; overflow: hidden; min-width: 0; }
@@ -786,6 +791,15 @@
             return t.toLowerCase().replace(/['’‘`]/g, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ');
         }
 
+        // Sul telefono, dove resta ferma solo la casella: torna al primo risultato senza spostare la casella in cui si scrive
+        function tornaAiRisultati(list) {
+            const casella = document.querySelector('.search-wrapper');
+            if (getComputedStyle(casella).position !== 'sticky') return false;
+            const inizio = list.getBoundingClientRect().top + window.scrollY - casella.offsetHeight - 65;
+            if (window.scrollY > inizio) window.scrollTo(0, inizio);
+            return true;
+        }
+
         function renderTracks(query = "") {
             const list = document.getElementById('trackList');
             const countContainer = document.getElementById('trackCount');
@@ -826,6 +840,7 @@
 
             if(filtrate.length === 0) {
                 mostraRiquadroVuoto(list, query, queryPulita);
+                tornaAiRisultati(list);
                 basiFiltrateGlobali = [];
                 indiceCaricamento = 0;
                 return;
@@ -836,7 +851,7 @@
             list.innerHTML = "";
             mostraAltriBrani();
             
-            if (queryPulita !== "") {
+            if (queryPulita !== "" && !tornaAiRisultati(list)) {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             }
         }
@@ -910,7 +925,7 @@
         const INDIRIZZO_RICHIESTE = 'https://script.google.com/macros/s/AKfycbzwlPLgjXdJuuWqEY22ukf8MhQjFGWPneJZqStG3XGp33UCwvSioF1fGaFw7PWXd_9JQQ/exec';
         const linguaSito = new URLSearchParams(window.location.search).get('lang') || 'it';
         const testiRic = () => (traduzioni[linguaSito] || traduzioni.it).ric;
-        const VERSIONE = 'v94';
+        const VERSIONE = 'v95';
         const elemento = id => document.getElementById(id);
         const sicuro = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const soloKaraoke = () => basi.filter(b => b.categoria === 'KARAOKE');
