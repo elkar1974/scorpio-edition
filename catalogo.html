@@ -552,6 +552,8 @@
             document.querySelectorAll('.navbar-fissa button').forEach(btn => btn.classList.remove('attivo'));
             if(tastoCliccato) tastoCliccato.classList.add('attivo');
             window.scrollTo(0, 0);
+            // L'avviso "La tua canzone e' arrivata" non segue il cliente nelle altre sezioni
+            document.getElementById('avvisoArrivata').style.display = 'none';
             if (idPagina === 'menu5') caricaArrivate();
         };
 
@@ -908,7 +910,7 @@
         const INDIRIZZO_RICHIESTE = 'https://script.google.com/macros/s/AKfycbzwlPLgjXdJuuWqEY22ukf8MhQjFGWPneJZqStG3XGp33UCwvSioF1fGaFw7PWXd_9JQQ/exec';
         const linguaSito = new URLSearchParams(window.location.search).get('lang') || 'it';
         const testiRic = () => (traduzioni[linguaSito] || traduzioni.it).ric;
-        const VERSIONE = 'v92';
+        const VERSIONE = 'v93';
         const elemento = id => document.getElementById(id);
         const sicuro = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const soloKaraoke = () => basi.filter(b => b.categoria === 'KARAOKE');
@@ -1271,6 +1273,10 @@
                 return { r, b: e && e.fatto ? (e.base ? trovaBase(e.base) : trovaNelCatalogo(r.t, r.a)) : null };
             }).filter(x => x.b);
             if (!pronte.length) return;
+            // Chi non preme Copia ne' la X lo rivede quando riapre il sito, al massimo 3 volte
+            pronte.forEach(x => { x.r.viste = (x.r.viste || 0) + 1; });
+            mieRichieste = mieRichieste.filter(r => !(r.viste >= 3));
+            salvaMieRichieste();
             const t = testiRic(), avviso = elemento('avvisoArrivata');
             avviso.innerHTML = `<strong>🎉 ${sicuro(pronte.length > 1 ? t.tue : t.tua)}</strong><button type="button" class="chiudi" aria-label="${sicuro(t.chiudi)}">✕</button>`;
             const togli = (voci) => { mieRichieste = mieRichieste.filter(r => !voci.includes(r)); salvaMieRichieste(); };
