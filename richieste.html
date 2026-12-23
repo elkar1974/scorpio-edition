@@ -8,6 +8,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Richieste">
+    <link rel="manifest" href="manifest_richieste.json">
     <link rel="apple-touch-icon" href="icona_richieste.png">
     <link rel="icon" href="icona_richieste.png">
     <style>
@@ -90,6 +91,9 @@
         .ultima span { min-width: 0; overflow-wrap: anywhere; }
         .ultima small { display: block; color: #b5b5bf; font-size: 14px; margin-top: 2px; }
         .voce-corpo p { margin: 4px 0; color: #b5b5bf; font-size: 15px; }
+        .numerino { display: flex; align-items: center; gap: 12px; margin-top: 22px; padding: 12px 14px; border: 1px dashed #44444f; border-radius: 14px; color: #b5b5bf; font-size: 15px; }
+        .numerino span { flex: 1; }
+        .numerino button { min-height: 46px; padding: 0 18px; border: none; border-radius: 10px; background: #ffd21f; color: #1a1500; font-weight: 800; }
         .vuoto { text-align: center; color: #b5b5bf; padding: 60px 20px; font-size: 19px; }
         .vuoto b { display: block; font-size: 44px; margin-bottom: 8px; }
 
@@ -117,12 +121,14 @@
         <div class="avviso" id="avviso" role="alert" hidden></div>
         <section class="copie" id="copie" hidden></section>
         <div id="elenco"></div>
+        <div class="numerino" id="numerino" hidden><span id="numerinoTesto"></span><button type="button" id="numerinoAttiva">Attiva</button></div>
     </main>
 
     <div id="barra" role="status" hidden><span id="barraTesto"></span><button type="button" id="barraAnnulla">ANNULLA</button></div>
 
     <script>
         const INDIRIZZO = 'https://script.google.com/macros/s/AKfycbzwlPLgjXdJuuWqEY22ukf8MhQjFGWPneJZqStG3XGp33UCwvSioF1fGaFw7PWXd_9JQQ/exec';
+        const VERSIONE = 'v92';
         const SECONDI_ANNULLA = 8;
         const el = id => document.getElementById(id);
         const crea = (tag, classe, testo) => {
@@ -227,7 +233,8 @@
         function mostraStato() {
             const n = visibili().length;
             const catalogo = basi ? basi.length.toLocaleString('it-IT') + ' basi nel catalogo' : erroreCatalogo ? 'catalogo non caricato' : 'carico il catalogo...';
-            el('stato').textContent = `${n} da fare · ${catalogo}`;
+            el('stato').textContent = `${n} da fare · ${catalogo} · ${VERSIONE}`;
+            aggiornaNumerino(n);
             el('aggiorna').textContent = aggiornando ? 'Aggiorno...' : 'Aggiorna';
         }
         function avvisa(testo) { el('avviso').textContent = testo || ''; el('avviso').hidden = !testo; }
@@ -628,6 +635,52 @@
             });
         }
 
+        // ---------- Numerino sull'icona: solo iPhone, dall'icona sulla schermata Home ----------
+        const daIcona = navigator.standalone === true;
+        const puoAvvisare = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && 'setAppBadge' in navigator;
+        let numerinoMostrato = null;
+        function aggiornaNumerino(n) {
+            if (!puoAvvisare || Notification.permission !== 'granted' || !chiave || n === numerinoMostrato) return;
+            numerinoMostrato = n;
+            (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {});
+        }
+        function invitoNumerino(testo, conTasto) {
+            el('numerino').hidden = !testo;
+            el('numerinoTesto').textContent = testo || '';
+            el('numerinoAttiva').hidden = !conTasto;
+        }
+        function preparaNumerino() {
+            if (!daIcona) return;
+            if (!puoAvvisare) invitoNumerino('Per avere il numerino delle richieste sull\'icona: togli questa app dalla schermata Home e aggiungila di nuovo da Safari.', false);
+            else if (Notification.permission === 'default') invitoNumerino('Vuoi il numerino delle richieste sull\'icona?', true);
+            else if (Notification.permission === 'denied') invitoNumerino('Il numerino è spento. Per accenderlo: Impostazioni dell\'iPhone, Notifiche, Richieste.', false);
+            else iscrivi().catch(() => {});
+        }
+        // Dice al Foglio dove mandare l'avviso. Lo ripete solo se l'iPhone ha cambiato indirizzo.
+        async function iscrivi() {
+            const { chiavePubblica } = await foglio({ azione: 'chiavePubblica' });
+            await navigator.serviceWorker.register('./sw.js');
+            const postino = (await navigator.serviceWorker.ready).pushManager;
+            const byte = Uint8Array.from(atob(chiavePubblica.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+            const iscrizione = await postino.getSubscription() || await postino.subscribe({ userVisibleOnly: true, applicationServerKey: byte });
+            if (memoria.leggi('iscritto') !== iscrizione.endpoint) {
+                await foglio({ azione: 'iscrivi', indirizzo: iscrizione.endpoint });
+                memoria.scrivi('iscritto', iscrizione.endpoint);
+            }
+        }
+        el('numerinoAttiva').onclick = async () => {
+            const permesso = await Notification.requestPermission();
+            if (permesso !== 'granted') { preparaNumerino(); return; }
+            invitoNumerino('Attivo il numerino...', false);
+            try {
+                await iscrivi();
+                numerinoMostrato = null;
+                aggiornaNumerino(visibili().length);
+                invitoNumerino('Numerino attivo.', false);
+                setTimeout(() => invitoNumerino(''), 6000);
+            } catch (e) { invitoNumerino('Non sono riuscito ad attivarlo (' + (e.message || e) + '). Riprova.', true); }
+        };
+
         // ---------- Ingresso ----------
         function esci() {
             chiave = null;
@@ -648,6 +701,7 @@
             aggiorna();
             disegna();
             disegnaCopie();
+            preparaNumerino();
         }
         el('porta').onsubmit = async e => {
             e.preventDefault();
@@ -668,15 +722,17 @@
         // Quando riapre l'app dopo averla lasciata in secondo piano
         document.addEventListener('visibilitychange', () => { if (!document.hidden && chiave) aggiorna(); });
 
-        // ---- Versione nuova: chi torna nell'app dopo averla lasciata aperta la riceve da solo ----
-        let versioneAperta = null;
+        // ---- Versione: ogni pagina sa la sua e la confronta con quella online (sw.js). Se e' vecchia si ricarica da sola ----
         async function controllaVersione() {
             try {
                 const testo = await (await fetch('sw.js', { cache: 'no-store' })).text();
-                const versione = (testo.match(/CACHE_NAME = '([^']+)'/) || [])[1];
-                if (!versione) return;
-                if (!versioneAperta) versioneAperta = versione;
-                else if (versione !== versioneAperta && !aperta && !inUscita.size && el('barra').hidden) location.reload();
+                const online = (testo.match(/cache-(v\d+)'/) || [])[1];
+                if (!online || online === VERSIONE || !(!aperta && !inUscita.size && el('barra').hidden)) return;
+                // Un tentativo ogni 10 minuti, per non ricaricare all'infinito
+                const [provata, quando] = (sessionStorage.getItem('scorpio_provata') || '').split('|');
+                if (provata === online && Date.now() - quando < 600000) return;
+                sessionStorage.setItem('scorpio_provata', online + '|' + Date.now());
+                location.reload();
             } catch (e) {}
         }
         controllaVersione();

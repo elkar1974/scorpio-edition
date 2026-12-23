@@ -389,6 +389,7 @@
         .ric-esito > span { display: block; color: #fff; }
         .ric-esito small { display: block; color: #cfead8; font-weight: normal; font-size: 0.9em; margin-top: 4px; }
         .ric-esito .track-item { text-align: left; margin: 12px 0 0; }
+        .versione { text-align: center; color: #777; font-size: 0.8em; padding: 24px 0 8px; }
         .invito { margin: 16px 0 4px; padding: 14px; border: 1px solid rgba(255, 204, 0, 0.4); border-radius: 12px; background: rgba(255, 204, 0, 0.06); color: #fff; font-weight: normal; font-size: 0.95em; line-height: 1.5; text-align: center; overflow-wrap: normal; }
         .invito p { margin: 0; }
         .invito button { display: block; margin: 12px auto 8px; min-height: 46px; padding: 0 20px; background: none; border: 2px solid #ffcc00; border-radius: 8px; color: #ffcc00; font: inherit; font-weight: 800; cursor: pointer; }
@@ -452,6 +453,7 @@
             <div class="vetrina-title" id="vetrinaTitleText">🔥 Ultimi Arrivi in Studio</div>
             <div id="vetrina-list"></div>
         </div>
+        <div id="versione" class="versione"></div>
     </div>
     
     <div id="menu2" class="pagina">
@@ -906,6 +908,7 @@
         const INDIRIZZO_RICHIESTE = 'https://script.google.com/macros/s/AKfycbzwlPLgjXdJuuWqEY22ukf8MhQjFGWPneJZqStG3XGp33UCwvSioF1fGaFw7PWXd_9JQQ/exec';
         const linguaSito = new URLSearchParams(window.location.search).get('lang') || 'it';
         const testiRic = () => (traduzioni[linguaSito] || traduzioni.it).ric;
+        const VERSIONE = 'v92';
         const elemento = id => document.getElementById(id);
         const sicuro = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const soloKaraoke = () => basi.filter(b => b.categoria === 'KARAOKE');
@@ -1923,17 +1926,20 @@ Dort kann man ihn sich wünschen.`,
             }
         });
 
-        // ---- Versione nuova: chi torna nell'app dopo averla lasciata aperta la riceve da solo ----
-        let versioneAperta = null;
+        // ---- Versione: ogni pagina sa la sua e la confronta con quella online (sw.js). Se e' vecchia si ricarica da sola ----
         async function controllaVersione() {
             try {
                 const testo = await (await fetch('sw.js', { cache: 'no-store' })).text();
-                const versione = (testo.match(/CACHE_NAME = '([^']+)'/) || [])[1];
-                if (!versione) return;
-                if (!versioneAperta) versioneAperta = versione;
-                else if (versione !== versioneAperta && !['cerca', 'reqTitolo', 'reqArtista'].some(id => elemento(id).value.trim())) location.reload();
+                const online = (testo.match(/cache-(v\d+)'/) || [])[1];
+                if (!online || online === VERSIONE || !(!['cerca', 'reqTitolo', 'reqArtista'].some(id => elemento(id).value.trim()))) return;
+                // Un tentativo ogni 10 minuti, per non ricaricare all'infinito
+                const [provata, quando] = (sessionStorage.getItem('scorpio_provata') || '').split('|');
+                if (provata === online && Date.now() - quando < 600000) return;
+                sessionStorage.setItem('scorpio_provata', online + '|' + Date.now());
+                location.reload();
             } catch (e) {}
         }
+        elemento('versione').innerText = VERSIONE;
         controllaVersione();
         document.addEventListener('visibilitychange', () => { if (!document.hidden) controllaVersione(); });
 

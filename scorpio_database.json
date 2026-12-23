@@ -135551,5 +135551,589 @@
         "data": "2026-12-22",
         "categoria": "KARAOKE",
         "song_id": "611752105047570822"
+    },
+    {
+        "titolo": "Fragole Infinite",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Fragole Infinite [Alberto‍ Fortis * SCORPIO *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047570852"
+    },
+    {
+        "titolo": "Galli",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Galli [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047570858"
+    },
+    {
+        "titolo": "Gelato Metropolitano",
+        "artista": "Alberto Camerini",
+        "copiaTesto": "Gelato Metropolitano [Alberto ‍Camerini * SC *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047570863"
+    },
+    {
+        "titolo": "Hai ragione tu",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Hai ragione tu [Alberto‍ Fortis * SCORPIO *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047570867"
+    },
+    {
+        "titolo": "Hallelujah",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Hallelujah [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047570873"
+    },
+    {
+        "titolo": "Hey Mama",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Hey Mama [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047570877"
+    },
+    {
+        "titolo": "I love you",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "I love you [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047570884"
+    },
+    {
+        "titolo": "Il malato e il sogno",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Il malato e il sogno [Alberto‍ Fortis * SCORPIO *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047570894"
+    },
+    {
+        "titolo": "Il ristorante di Ricciolina",
+        "artista": "Alberto Camerini",
+        "copiaTesto": "Il ristorante di Ricciolina [Alberto ‍Camerini]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047570900"
+    },
+    {
+        "titolo": "Immagina Che",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Immagina Che [Alberto‍ Fortis * SCORPIO *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047570910"
+    },
+    {
+        "titolo": "Infinità Infinita",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Infinità Infinita [Alberto‍ Fortis * SCORPIO *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047570912"
+    },
+    {
+        "titolo": "Io preferisco l'ovest (Live)",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Io preferisco l'ovest [Alberto‍ Fortis * SCORPIO *] (Live)",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047570915"
+    },
+    {
+        "titolo": "Io ti parlerò di noi",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Io ti parlerò di noi [Alberto‍ Fortis * SCORPIO *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047570919"
+    },
+    {
+        "titolo": "Jane",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Jane [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047570921"
+    },
+    {
+        "titolo": "Johnny",
+        "artista": "Alberto Camerini",
+        "copiaTesto": "Johnny [Alberto ‍Camerini * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047570925"
+    },
+    {
+        "titolo": "L'Attimo",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "L'Attimo [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047570928"
+    },
+    {
+        "titolo": "L'Uomo Grande",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "L'Uomo Grande [Alberto‍ Fortis * SCORPIO *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047570931"
+    },
+    {
+        "titolo": "La Bottega del Caffè",
+        "artista": "Alberto Camerini",
+        "copiaTesto": "La Bottega del Caffè [Alberto ‍Camerini * SC *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047570935"
+    },
+    {
+        "titolo": "La Grande Grotta",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "La Grande Grotta [Alberto‍ Fortis * SCORPIO *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047570938"
+    },
+    {
+        "titolo": "La Nena Del Salvador",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "La Nena Del Salvador [Alberto‍ Fortis * SCORPIO *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047570946"
+    },
+    {
+        "titolo": "La Sedia Elettrica",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "La Sedia Elettrica [Alberto‍ Fortis * SCORPIO *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047570953"
+    },
+    {
+        "titolo": "La Sposa",
+        "artista": "Alberto Camerini",
+        "copiaTesto": "La Sposa [Alberto ‍Camerini * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047570964"
+    },
+    {
+        "titolo": "La bianca città",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "La bianca città [Alberto‍ Fortis * SCORPIO *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047570975"
+    },
+    {
+        "titolo": "La splendida metà",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "La splendida metà [Alberto‍ Fortis * SCORPIO *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047570984"
+    },
+    {
+        "titolo": "Liquido Breve Per Bibo",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Liquido Breve Per Bibo [Alberto‍ Fortis * SC *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047570997"
+    },
+    {
+        "titolo": "MamaBlu",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "MamaBlu [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571004"
+    },
+    {
+        "titolo": "Marion",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Marion [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571012"
+    },
+    {
+        "titolo": "Mary",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Mary [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571020"
+    },
+    {
+        "titolo": "Marylin",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Marylin [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571023"
+    },
+    {
+        "titolo": "Mi Fa Strano",
+        "artista": "Alberto Fortis feat. Roberto Vecchioni",
+        "copiaTesto": "Mi Fa Strano [Alberto‍ Fortis feat. Roberto ‍Vecchioni]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571026"
+    },
+    {
+        "titolo": "Miele",
+        "artista": "Alberto Camerini",
+        "copiaTesto": "Miele [Alberto ‍Camerini * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571037"
+    },
+    {
+        "titolo": "Monnalisa",
+        "artista": "Alberto Camerini",
+        "copiaTesto": "Monnalisa [Alberto ‍Camerini * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571042"
+    },
+    {
+        "titolo": "NYente Da DiRe",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "NYente Da DiRe [Alberto‍ Fortis * SCORPIO *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571046"
+    },
+    {
+        "titolo": "Neve",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Neve [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571061"
+    },
+    {
+        "titolo": "Non Più Di Tanto",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Non Più Di Tanto [Alberto‍ Fortis * SCORPIO *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571070"
+    },
+    {
+        "titolo": "Nuovi Giorni",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Nuovi Giorni [Alberto‍ Fortis * SCORPIO *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571077"
+    },
+    {
+        "titolo": "Pane Quotidiano",
+        "artista": "Alberto Camerini",
+        "copiaTesto": "Pane Quotidiano [Alberto ‍Camerini * SCORPIO *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571085"
+    },
+    {
+        "titolo": "Parlando ai grandi",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Parlando ai grandi [Alberto‍ Fortis * SCORPIO *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571094"
+    },
+    {
+        "titolo": "Pennarello e Melaverde",
+        "artista": "Alberto Camerini",
+        "copiaTesto": "Pennarello e Melaverde [Alberto ‍Camerini * SC *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571104"
+    },
+    {
+        "titolo": "Plastic Mexico",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Plastic Mexico [Alberto‍ Fortis * SCORPIO *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571112"
+    },
+    {
+        "titolo": "Prendimi fratello",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Prendimi fratello [Alberto‍ Fortis * SCORPIO *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571116"
+    },
+    {
+        "titolo": "Quando é carnevale",
+        "artista": "Alberto Camerini",
+        "copiaTesto": "Quando é carnevale [Alberto ‍Camerini * SCORPIO *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571127"
+    },
+    {
+        "titolo": "Qui la luna",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Qui la luna [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571130"
+    },
+    {
+        "titolo": "Ricordati Di Me",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Ricordati Di Me [Alberto‍ Fortis * SCORPIO *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571135"
+    },
+    {
+        "titolo": "Riso",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Riso [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571148"
+    },
+    {
+        "titolo": "Sailor",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Sailor [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571158"
+    },
+    {
+        "titolo": "Hypebae",
+        "artista": "Quebonafide - Sfera Ebbasta",
+        "copiaTesto": "Hypebae [Quebo‍nafide - Sfera ‍Ebbasta * SCORPIO *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571330"
+    },
+    {
+        "titolo": "Maccheroni elettronici",
+        "artista": "Alberto Camerini",
+        "copiaTesto": "Maccheroni elettronici [Alberto ‍Camerini * SC *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571341"
+    },
+    {
+        "titolo": "Maphya",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Maphya [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571347"
+    },
+    {
+        "titolo": "Sintonizzati con me",
+        "artista": "Alberto Camerini",
+        "copiaTesto": "Sintonizzati con me [Alberto ‍Camerini * SCORPIO *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571557"
+    },
+    {
+        "titolo": "Suzy Body",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Suzy Body [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571564"
+    },
+    {
+        "titolo": "T' innamori",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "T' innamori [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571575"
+    },
+    {
+        "titolo": "Tanz bambolina",
+        "artista": "Alberto Camerini",
+        "copiaTesto": "Tanz bambolina [Alberto ‍Camerini * SCORPIO *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571590"
+    },
+    {
+        "titolo": "Terra 20.000",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Terra 20.000 [Alberto‍ Fortis * SCORPIO *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571598"
+    },
+    {
+        "titolo": "Ti Dirò",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Ti Dirò [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571620"
+    },
+    {
+        "titolo": "Tu Lo Sai",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Tu Lo Sai [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571633"
+    },
+    {
+        "titolo": "Tutto quel che ho sei tu",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Tutto quel che ho sei tu [Alberto‍ Fortis * SC *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571638"
+    },
+    {
+        "titolo": "Una storia del lago",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Una storia del lago [Alberto‍ Fortis * SCORPIO *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571640"
+    },
+    {
+        "titolo": "Venezia",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Venezia [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571642"
+    },
+    {
+        "titolo": "Vita",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Vita [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571645"
+    },
+    {
+        "titolo": "Vita ch'è vita",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Vita ch'è vita [Alberto‍ Fortis * SCORPIO *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571650"
+    },
+    {
+        "titolo": "Vivrai",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Vivrai [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571654"
+    },
+    {
+        "titolo": "Wish I Knew",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "Wish I Knew [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571663"
+    },
+    {
+        "titolo": "tALk1",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "tALk1 [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571673"
+    },
+    {
+        "titolo": "tALk2",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "tALk2 [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571681"
+    },
+    {
+        "titolo": "tALk3",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "tALk3 [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571689"
+    },
+    {
+        "titolo": "tALk4",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "tALk4 [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571693"
+    },
+    {
+        "titolo": "tALk5",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "tALk5 [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571698"
+    },
+    {
+        "titolo": "tALk6",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "tALk6 [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571703"
+    },
+    {
+        "titolo": "tALk7",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "tALk7 [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571706"
+    },
+    {
+        "titolo": "tALk9",
+        "artista": "Alberto Fortis",
+        "copiaTesto": "tALk9 [Alberto‍ Fortis * SCORPIO EDITION *]",
+        "data": "2026-12-22",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047571711"
+    },
+    {
+        "titolo": "Così é la vita",
+        "artista": "Mariella Nava",
+        "copiaTesto": "Così é la vita [Mariel‍la Nava * SCORPIO *]",
+        "data": "2026-12-23",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047579633"
+    },
+    {
+        "titolo": "Il cuore mio",
+        "artista": "Mariella Nava",
+        "copiaTesto": "Il cuore mio [Mariel‍la Nava * SCORPIO EDITION *]",
+        "data": "2026-12-23",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047579637"
     }
 ]

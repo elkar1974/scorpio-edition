@@ -1,4 +1,4 @@
-const CACHE_NAME = 'scorpio-edition-cache-v91';
+const CACHE_NAME = 'scorpio-edition-cache-v92';
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
@@ -92,8 +92,45 @@ function paginaAggiornata(event) {
         return caches.open(CACHE_NAME).then((cache) => cache.put(event.request.url.split('?')[0], copia));
     }).catch(() => {}));
     const dallaRete = rete.then((risposta) => risposta.redirected ? Response.redirect(risposta.url) : risposta);
-    const attesa = new Promise((fine) => setTimeout(fine, 5000));
+    const attesa = new Promise((fine) => setTimeout(fine, 3000));
 
     return Promise.race([dallaRete, attesa.then(ricordata).then((pagina) => pagina || dallaRete)])
         .catch(() => ricordata().then((pagina) => pagina || Response.error()));
 }
+
+// ---- Solo per l'app Richieste di Maurizio: arriva una richiesta nuova, il numerino sull'icona si aggiorna ----
+// L'avviso di Apple e' vuoto: quante richieste ci sono lo si chiede al Foglio.
+const INDIRIZZO_FOGLIO = 'https://script.google.com/macros/s/AKfycbzwlPLgjXdJuuWqEY22ukf8MhQjFGWPneJZqStG3XGp33UCwvSioF1fGaFw7PWXd_9JQQ/exec';
+
+self.addEventListener('push', (event) => event.waitUntil(richiestaNuova()));
+
+async function richiestaNuova() {
+    let quante = null, testo = "Apri l'app per vederla";
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 12000);
+    try {
+        const iscrizione = await self.registration.pushManager.getSubscription();
+        const risposta = await fetch(INDIRIZZO_FOGLIO, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ azione: 'quante', indirizzo: iscrizione && iscrizione.endpoint }),
+            signal: stop.signal
+        });
+        const dati = await risposta.json();
+        if (dati.ok) {
+            quante = dati.quante;
+            if (dati.ultima) testo = dati.ultima;
+        }
+    } catch (e) {}
+    clearTimeout(timer);
+    if (quante !== null && self.navigator.setAppBadge) await self.navigator.setAppBadge(quante).catch(() => {});
+    // Apple vuole che ogni avviso mostri qualcosa
+    await self.registration.showNotification(quante > 1 ? quante + ' richieste da fare' : 'Una richiesta da fare', { body: testo, tag: 'richieste', icon: 'icona_richieste.png' });
+}
+
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    event.waitUntil(self.clients.matchAll({ type: 'window' }).then((finestre) => {
+        const aperta = finestre.find((f) => f.url.includes('richieste.html'));
+        return aperta ? aperta.focus() : self.clients.openWindow('./richieste.html');
+    }));
+});

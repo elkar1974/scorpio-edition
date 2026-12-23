@@ -1,0 +1,17 @@
+{
+  "id": "/richieste.html",
+  "name": "Richieste Scorpio",
+  "short_name": "Richieste",
+  "start_url": "richieste.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c0c0f",
+  "theme_color": "#0c0c0f",
+  "icons": [
+    {
+      "src": "icona_richieste.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
