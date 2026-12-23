@@ -47,16 +47,15 @@
 
         .logo-main { 
             width: 80vw; 
-            max-width: 400px; 
+            max-width: min(400px, 46vh); 
+            max-width: min(400px, 46svh); 
             height: auto; 
-            margin-bottom: 20px; 
-            animation: fluttuazione 4s ease-in-out infinite; 
         }
         
-        .lang-switcher { display: flex; gap: 15px; margin-top: 25px; flex-wrap: wrap; justify-content: center; }
+        .lang-switcher { display: flex; gap: min(15px, 3.4vw); margin-top: 25px; justify-content: center; }
         .lang-switcher a img { 
-            width: 55px; 
-            height: 55px; 
+            width: min(55px, 13.5vw); 
+            height: min(55px, 13.5vw); 
             object-fit: cover; 
             border: 2px solid #333; 
             border-radius: 50%; 
@@ -87,8 +86,8 @@
         }
         .profile-nick {
             color: #ffcc00;
-            font-size: 1.5em;
-            letter-spacing: 3px;
+            font-size: min(1.5em, 5.6vw);
+            letter-spacing: min(3px, 0.7vw);
             font-weight: bold;
             text-shadow: 0 0 10px rgba(255, 204, 0, 0.4);
         }
@@ -122,13 +121,18 @@
             font-size: 1.2em;
             text-shadow: 0 0 8px rgba(255, 204, 0, 0.4);
         }
+        .logo-riquadro { position: relative; line-height: 0; margin-bottom: 20px; animation: fluttuazione 4s ease-in-out infinite; }
+        .versione { position: absolute; left: 50%; bottom: 0; transform: translate(-50%, 50%); padding: 7px 18px; border: 1px solid #ffcc00; border-radius: 20px; background: #0d0a00; color: #ffcc00; font-size: 1em; font-weight: 800; line-height: 1.1; letter-spacing: 2px; box-shadow: 0 0 14px rgba(255, 204, 0, 0.35); }
         .avviso-ruota { display: none; position: fixed; inset: 0; z-index: 5000; background: #000; color: #ffcc00; align-items: center; justify-content: center; gap: 18px; font-size: 3.5em; }
         .avviso-ruota.visibile { display: flex; }
     </style>
 </head>
 <body>
     <div class="container">
-        <img src="logo_scorpio.png" class="logo-main" alt="MAU•SCORPIO•EDITION">
+        <div class="logo-riquadro">
+            <img src="logo_scorpio.png" class="logo-main" alt="MAU•SCORPIO•EDITION">
+            <div class="versione" id="versione"></div>
+        </div>
         
         <div class="profile-info">
             <div class="profile-nick">MAU•SCORPIO•EDITION</div>
@@ -142,7 +146,7 @@
             <a onclick="window.location.href='catalogo.html?lang=de#menu1'"><img src="https://flagcdn.com/w40/de.png" alt="Deutsch"></a>
         </div>
         <div class="welcome-text">WELCOME</div>
-        <div id="contatore-brani" class="contatore-brani">Oltre <span>13.200</span> basi ufficiali disponibili</div>
+        <div id="contatore-brani" class="contatore-brani">&nbsp;</div>
     </div>
 
     <div id="avvisoRuota" class="avviso-ruota"><span>↻</span><span>📱</span></div>
@@ -161,6 +165,9 @@
 
         sessionStorage.setItem('app_started', '1');
 
+        const VERSIONE = 'v94';
+        document.getElementById('versione').innerText = 'v.' + VERSIONE.slice(1);
+
         async function contaBasi() {
             try {
                 const response = await fetch('scorpio_database.json');
@@ -172,10 +179,10 @@
                     
                     const arrotondato = Math.floor(reale / 100) * 100;
                     
-                    document.getElementById('contatore-brani').innerHTML = `Oltre <span>${arrotondato.toLocaleString('it-IT')}</span> basi ufficiali disponibili`;
+                    document.getElementById('contatore-brani').innerHTML = `<span>${arrotondato.toLocaleString()}+</span> karaoke tracks`;
                 }
             } catch (error) {
-                document.getElementById('contatore-brani').innerHTML = `Oltre <span>13.200</span> basi ufficiali disponibili`;
+                console.error('Catalogo non raggiungibile:', error);
             }
         }
         contaBasi();
