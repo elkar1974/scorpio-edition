@@ -1923,6 +1923,20 @@ Dort kann man ihn sich wünschen.`,
             }
         });
 
+        // ---- Versione nuova: chi torna nell'app dopo averla lasciata aperta la riceve da solo ----
+        let versioneAperta = null;
+        async function controllaVersione() {
+            try {
+                const testo = await (await fetch('sw.js', { cache: 'no-store' })).text();
+                const versione = (testo.match(/CACHE_NAME = '([^']+)'/) || [])[1];
+                if (!versione) return;
+                if (!versioneAperta) versioneAperta = versione;
+                else if (versione !== versioneAperta && !['cerca', 'reqTitolo', 'reqArtista'].some(id => elemento(id).value.trim())) location.reload();
+            } catch (e) {}
+        }
+        controllaVersione();
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) controllaVersione(); });
+
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js')

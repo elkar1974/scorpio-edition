@@ -68,6 +68,18 @@
         .barra div { display: flex; justify-content: space-between; gap: 12px; }
         .barra div span { min-width: 0; overflow-wrap: anywhere; }
         .barra i { display: block; height: 6px; border-radius: 3px; background: #6ea8ff; margin-top: 4px; }
+        .esito { border-radius: 10px; padding: 12px 14px; font-size: 19px; font-weight: 800; margin: 2px 0 10px; border: 1px solid; }
+        .esito.su { background: #10261a; border-color: #35c46a; color: #6fe39a; }
+        .esito.giu { background: #2a1414; border-color: #c65151; color: #ff9c9c; }
+        .esito.pari { background: #2e2810; border-color: #b99a1c; color: #ffe27a; }
+        .confronto { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid #2a3342; }
+        .confronto span { flex: 1; min-width: 0; }
+        .confronto small { display: block; color: #b5b5bf; font-size: 14px; margin-top: 2px; }
+        .confronto strong { font-size: 21px; }
+        .confronto .su { color: #6fe39a; }
+        .confronto .giu { color: #ff9c9c; }
+        .confronto .pari { color: #ffe27a; }
+        .voce-corpo p.consiglio { color: #fff; background: #1c2330; border-radius: 10px; padding: 10px 12px; margin: 8px 0 14px; }
         .tre { display: flex; gap: 8px; margin: 2px 0 14px; }
         .tre div { flex: 1; background: #1c2330; border-radius: 10px; padding: 10px 6px; text-align: center; }
         .tre b { display: block; font-size: 22px; }
@@ -339,6 +351,48 @@
             const b = basi && basi.find(x => x.copiaTesto === copiaTesto);
             return b ? b.titolo + ' – ' + b.artista : copiaTesto;
         }
+        // ---- Classifiche: contano la canzone (titolo e artista), non il testo copiato ----
+        // La stessa canzone in piu' versioni, o con il copiaTesto cambiato nel tempo, vale una sola.
+        // Radio (* RADIO SCORPIO *, * RADIO SC *, * RS *...) e inediti restano fuori: non sono basi del catalogo.
+        const invisibili = /[\u200b-\u200f\u2060\ufeff]/g;
+        const firmaRadio = /\*\s*(RADIO(\s+SC(ORPIO)?)?(\s+EDITION)?|RS|SR)\s*\*/i;
+        const inedito = /MAU\W*SCORPIO|SCORPIO\W+INEDITO|\(INEDITO/i;
+        const senzaVersione = t => t.replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/\s+/g, ' ').trim() || t;
+        const primoArtista = a => a.split(/\s+(?:feat|ft)\b\.?/i)[0].trim();
+        let indice = null;
+        function cercaCanzone(copiaTesto) {
+            if (!indice || indice.basi !== basi) {
+                indice = { basi, testi: new Map(), titoli: new Map() };
+                basi.forEach(b => {
+                    indice.testi.set(b.copiaTesto, b);
+                    if (!indice.titoli.has(b.kTitolo)) indice.titoli.set(b.kTitolo, []);
+                    indice.titoli.get(b.kTitolo).push(b);
+                });
+            }
+            const esatta = indice.testi.get(copiaTesto);
+            if (esatta) return esatta;
+            const testo = copiaTesto.replace(invisibili, '');
+            if (firmaRadio.test(testo) || inedito.test(testo)) return null;
+            // Testo di una volta: titolo prima della parentesi quadra, artista dentro
+            const pezzi = testo.match(/^(.*?)\[(.*?)(?:\*.*)?\]/);
+            const titolo = (pezzi ? pezzi[1] : testo).trim(), artista = pezzi ? pezzi[2].trim() : '';
+            const kTitolo = chiaveTesto(titolo), kArtista = chiaveTesto(artista), parole = kArtista.split(' ').filter(Boolean);
+            const stesso = b => { const p = b.kArtista.split(' '); return parole.length && (parole.every(x => p.includes(x)) || p.every(x => parole.includes(x))); };
+            return (indice.titoli.get(kTitolo) || []).find(stesso) || { titolo, artista, kTitolo, kArtista };
+        }
+        function classifica(dati, per) {
+            if (!basi) return [];
+            const gruppi = new Map();
+            dati.basi.forEach(([copiaTesto, n]) => {
+                const b = cercaCanzone(copiaTesto);
+                if (!b) return;
+                const artista = primoArtista(b.artista), k = per === 'artista' ? chiaveTesto(artista) : b.kTitolo + '|' + chiaveTesto(artista);
+                if (per === 'artista' && !k) return;
+                if (!gruppi.has(k)) gruppi.set(k, { nome: per === 'artista' ? artista : senzaVersione(b.titolo) + (artista ? ' – ' + artista : ''), n: 0 });
+                gruppi.get(k).n += n;
+            });
+            return [...gruppi.values()].sort((a, b) => b.n - a.n).slice(0, 10).map(g => [g.nome, g.n]);
+        }
         function quando(ms) {
             const d = new Date(ms), ora = d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
             return d.toDateString() === new Date().toDateString() ? ora : d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' }) + ' ' + ora;
@@ -370,8 +424,40 @@
             return d.toDateString() === new Date().toDateString() ? 'oggi' : d.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric' });
         };
         const PUNTI = { icona: 'Icona StarMaker', richiesta: 'Dopo la richiesta', arrivata: 'Canzone arrivata' };
+        // ---- Andamento: ultimi 30 giorni contro i 30 prima. Fino al 10% in piu' o in meno e' stabile ----
+        const percento = (ora, prima) => prima ? Math.round((ora - prima) / prima * 100) : null;
+        const conSegno = p => (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p) + '%';
+        const tono = p => p > 10 ? 'su' : p < -10 ? 'giu' : 'pari';
+        function giudizio() {
+            const a = copie.andamento;
+            const p = a && percento(a.visite[0] + a.copie[0], a.visite[1] + a.copie[1]);
+            if (p === null || p === undefined) return { segno: '', classe: 'pari', titolo: 'Dati ancora insufficienti', consiglio: 'Servono almeno due mesi di dati per fare il confronto.' };
+            const t = tono(p), quanto = conSegno(p);
+            if (t === 'su') return { segno: '🟢 ' + quanto, classe: t, titolo: 'In crescita: ' + quanto, consiglio: 'Sta andando bene: continua così.' };
+            if (t === 'giu') return { segno: '🔴 ' + quanto, classe: t, titolo: 'In calo: ' + quanto, consiglio: 'Un mese solo dice poco. Se resta rosso per due o tre mesi, conviene far girare di più il messaggio nelle room.' };
+            return { segno: '🟡 ' + quanto, classe: t, titolo: 'Stabile: ' + quanto, consiglio: 'Più o meno come il mese prima: niente di cui preoccuparsi.' };
+        }
+        const nomeMese = ms => {
+            const d = new Date(Number(ms) + 12 * 3600 * 1000), oggi = new Date(), dal = new Date(copie.dal);
+            const stesso = x => x.getMonth() === d.getMonth() && x.getFullYear() === d.getFullYear();
+            return d.toLocaleDateString('it-IT', { month: 'long' }) + (stesso(oggi) ? ' (in corso)' : stesso(dal) && dal.getDate() > 1 ? ' (dal giorno ' + dal.getDate() + ')' : '');
+        };
         const VOCI = [
-            ['basi', 'Le più copiate', () => barre(copie[periodo].basi, nomeBase)],
+            ['andamento', () => 'Andamento  ' + giudizio().segno, () => {
+                const box = document.createDocumentFragment(), g = giudizio(), a = copie.andamento;
+                if (!a) return box;
+                box.append(crea('div', 'esito ' + g.classe, g.titolo), crea('p', '', 'Ultimi 30 giorni, confrontati con i 30 giorni prima:'));
+                [['Visite', a.visite], ['Copie', a.copie]].forEach(([nome, [ora, prima]]) => {
+                    const riga = crea('div', 'confronto'), testi = crea('span'), d = ora - prima, p = percento(ora, prima);
+                    testi.append(crea('b', '', nome + ': ' + numero(ora)), crea('small', '', 'prima ' + numero(prima) + (d ? ', cioè ' + numero(Math.abs(d)) + (d > 0 ? ' in più' : ' in meno') : ', uguale')));
+                    riga.append(testi, crea('strong', p === null ? '' : tono(p), p === null ? '' : conSegno(p)));
+                    box.appendChild(riga);
+                });
+                box.append(crea('p', 'consiglio', g.consiglio), crea('p', '', 'Visite mese per mese:'), barre(a.mesi, nomeMese));
+                return box;
+            }],
+            ['basi', 'Le più copiate', () => barre(classifica(copie[periodo], 'canzone'), k => k)],
+            ['artisti', 'Artisti più copiati', () => barre(classifica(copie[periodo], 'artista'), k => k)],
             ['ultime', 'Ultime copie', () => {
                 const box = document.createDocumentFragment();
                 copie.ultime.forEach(u => {
@@ -408,7 +494,7 @@
             box.appendChild(cima);
             if (!copieAperte) return;
             const scelta = crea('div', 'periodo');
-            [['settimana', 'Ultimi 7 giorni'], ['sempre', copie.dal ? 'Dal ' + new Date(copie.dal).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' }) : 'Da sempre']].forEach(([k, nome]) => {
+            [['settimana', '7 giorni'], ['mese', '30 giorni'], ['sempre', 'Tutto']].forEach(([k, nome]) => {
                 const b = crea('button', '', nome);
                 b.setAttribute('aria-pressed', periodo === k);
                 b.onclick = () => { periodo = k; disegnaCopie(); };
@@ -416,13 +502,13 @@
             });
             box.appendChild(scelta);
             VOCI.forEach(([k, nome, contenuto]) => {
-                const voce = crea('div', 'voce'), testa = crea('button', 'voce-cima', nome), si = voceAperta === k;
+                const voce = crea('div', 'voce'), testa = crea('button', 'voce-cima', typeof nome === 'function' ? nome() : nome), si = voceAperta === k;
                 testa.setAttribute('aria-expanded', si);
                 testa.onclick = () => { voceAperta = si ? null : k; disegnaCopie(); };
                 voce.appendChild(testa);
                 if (si) {
                     const corpo = crea('div', 'voce-corpo'), dentro = contenuto();
-                    if (dentro.childNodes.length) corpo.appendChild(dentro); else corpo.appendChild(crea('p', '', 'Ancora nessuna copia in questo periodo.'));
+                    if (dentro.childNodes.length) corpo.appendChild(dentro); else corpo.appendChild(crea('p', '', basi ? 'Ancora nessuna copia in questo periodo.' : 'Carico il catalogo...'));
                     voce.appendChild(corpo);
                 }
                 box.appendChild(voce);
@@ -581,6 +667,20 @@
         el('aggiorna').onclick = aggiorna;
         // Quando riapre l'app dopo averla lasciata in secondo piano
         document.addEventListener('visibilitychange', () => { if (!document.hidden && chiave) aggiorna(); });
+
+        // ---- Versione nuova: chi torna nell'app dopo averla lasciata aperta la riceve da solo ----
+        let versioneAperta = null;
+        async function controllaVersione() {
+            try {
+                const testo = await (await fetch('sw.js', { cache: 'no-store' })).text();
+                const versione = (testo.match(/CACHE_NAME = '([^']+)'/) || [])[1];
+                if (!versione) return;
+                if (!versioneAperta) versioneAperta = versione;
+                else if (versione !== versioneAperta && !aperta && !inUscita.size && el('barra').hidden) location.reload();
+            } catch (e) {}
+        }
+        controllaVersione();
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) controllaVersione(); });
 
         if (chiave) avvia(); else el('porta').hidden = false;
     </script>
