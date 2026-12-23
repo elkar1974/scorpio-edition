@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Richieste Scorpio</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Richieste">
+    <link rel="apple-touch-icon" href="icona_richieste.png">
+    <link rel="icon" href="icona_richieste.png">
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html { background: #0c0c0f; -webkit-text-size-adjust: 100%; }
+        body { margin: 0 auto; max-width: 560px; min-height: 100vh; background: #0c0c0f; color: #fff; font: 17px/1.35 -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+            padding: calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 110px); }
+        button, input { font: inherit; color: inherit; }
+        button { cursor: pointer; touch-action: manipulation; }
+        [hidden] { display: none !important; }
+        .testata { display: flex; align-items: center; gap: 10px; }
+        h1 { flex: 1; margin: 0; font-size: 27px; color: #ffd21f; }
+        #aggiorna { background: #1b1b21; border: 1px solid #44444f; border-radius: 12px; min-height: 46px; padding: 0 14px; font-size: 16px; }
+        .stato { color: #b5b5bf; font-size: 15px; margin: 6px 0 18px; }
+        .avviso { background: #3a1717; border: 1px solid #a14444; color: #ffb3b3; border-radius: 12px; padding: 12px 14px; margin: 0 0 14px; }
+
+        .ric { background: #1b1b21; border: 1px solid #34343d; border-radius: 16px; margin-bottom: 11px; overflow: hidden; scroll-margin-top: calc(env(safe-area-inset-top) + 10px); }
+        .ric.aperta { border-color: #ffd21f; }
+        .cima { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 14px 16px; background: none; border: none; text-align: left; }
+        .cima > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+        .tit { display: block; color: #ffd21f; font-size: 19px; font-weight: 700; }
+        .art { display: block; color: #dcdce2; font-size: 16px; margin-top: 2px; }
+        .volte { background: #3a3210; color: #ffd21f; border-radius: 20px; padding: 5px 11px; font-size: 15px; font-weight: 700; white-space: nowrap; }
+        .tendina { padding: 0 16px 16px; }
+        input { width: 100%; height: 52px; background: #0c0c0f; border: 1px solid #5a5a66; border-radius: 12px; padding: 0 14px; font-size: 17px; outline: none; -webkit-appearance: none; appearance: none; }
+        input:focus { border-color: #ffd21f; }
+        .nota { color: #b5b5bf; font-size: 15px; margin: 14px 0 8px; }
+        .nota.niente { color: #ffd9a0; background: #2e2413; border-radius: 12px; padding: 12px 14px; }
+        .base { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; background: none; border: 2px solid #3b3b45; border-radius: 12px; padding: 11px 12px; margin-bottom: 9px; text-align: left; }
+        .base i { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #8b8b96; }
+        .base span { min-width: 0; overflow-wrap: anywhere; }
+        .base b { display: block; }
+        .base small { display: block; font-size: 14px; color: #c4c4cc; margin-top: 3px; white-space: pre-wrap; }
+        .base.scelta { border-color: #35c46a; background: #10261a; }
+        .base.scelta i { border: 7px solid #35c46a; background: #fff; }
+        .grande { display: block; width: 100%; min-height: 58px; border: none; border-radius: 14px; font-size: 19px; font-weight: 800; margin-top: 14px; background: #35c46a; color: #04210f; }
+        .grande:disabled { background: #2c2c34; color: #8f8f9a; cursor: default; }
+        .grande.giallo { background: #ffd21f; color: #1a1500; }
+        .elimina { display: block; width: 100%; min-height: 50px; margin-top: 10px; background: none; border: 1px solid #7d3535; border-radius: 14px; color: #ff8a8a; font-size: 16px; font-weight: 700; }
+        .sicuro { margin-top: 12px; border: 1px solid #a14444; background: #2a1414; border-radius: 14px; padding: 14px; }
+        .sicuro div { display: flex; gap: 10px; margin-top: 12px; }
+        .sicuro button { flex: 1; min-height: 50px; border-radius: 12px; border: 1px solid #5a5a66; background: #1b1b21; font-weight: 700; }
+        .sicuro button.si { background: #c93b3b; border-color: #c93b3b; }
+        .vuoto { text-align: center; color: #b5b5bf; padding: 60px 20px; font-size: 19px; }
+        .vuoto b { display: block; font-size: 44px; margin-bottom: 8px; }
+
+        #barra { position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 14px); max-width: 528px; margin: auto; display: flex; align-items: center; gap: 12px;
+            background: #f2f2f5; color: #111; border-radius: 14px; padding: 8px 8px 8px 16px; box-shadow: 0 8px 30px rgba(0, 0, 0, .7); z-index: 5; }
+        #barra span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+        #barra button { min-height: 48px; padding: 0 16px; border: none; border-radius: 10px; background: #111; color: #ffd21f; font-weight: 800; }
+        #porta { padding-top: 16vh; text-align: center; }
+        #porta h1 { font-size: 30px; margin-bottom: 26px; }
+        #porta input { text-align: center; }
+        #erroreporta { color: #ff9c9c; min-height: 24px; margin: 14px 0 0; }
+    </style>
+</head>
+<body>
+    <form id="porta" hidden>
+        <h1>Richieste Scorpio</h1>
+        <input type="password" id="password" placeholder="Password" autocomplete="current-password" autocapitalize="off" autocorrect="off" aria-label="Password">
+        <button class="grande giallo" id="entra">ENTRA</button>
+        <p id="erroreporta" role="alert"></p>
+    </form>
+
+    <main id="pannello" hidden>
+        <div class="testata"><h1>Richieste Scorpio</h1><button type="button" id="aggiorna">Aggiorna</button></div>
+        <div class="stato" id="stato"></div>
+        <div class="avviso" id="avviso" role="alert" hidden></div>
+        <div id="elenco"></div>
+    </main>
+
+    <div id="barra" role="status" hidden><span id="barraTesto"></span><button type="button" id="barraAnnulla">ANNULLA</button></div>
+
+    <script>
+        const INDIRIZZO = 'https://script.google.com/macros/s/AKfycbzwlPLgjXdJuuWqEY22ukf8MhQjFGWPneJZqStG3XGp33UCwvSioF1fGaFw7PWXd_9JQQ/exec';
+        const SECONDI_ANNULLA = 8;
+        const el = id => document.getElementById(id);
+        const crea = (tag, classe, testo) => {
+            const n = document.createElement(tag);
+            if (classe) n.className = classe;
+            if (testo !== undefined) n.textContent = testo;
+            if (tag === 'button') n.type = 'button';
+            return n;
+        };
+        const memoria = {
+            leggi(k) { try { return JSON.parse(localStorage.getItem('scorpio_pannello_' + k)); } catch (e) { return null; } },
+            scrivi(k, v) { try { localStorage.setItem('scorpio_pannello_' + k, JSON.stringify(v)); } catch (e) {} },
+            togli(k) { try { localStorage.removeItem('scorpio_pannello_' + k); } catch (e) {} }
+        };
+
+        let chiave = memoria.leggi('chiave');
+        let richieste = memoria.leggi('lista') || [];
+        let basi = null, erroreCatalogo = false, aggiornando = false;
+        let aperta = null;             // codice della richiesta con la tendina aperta
+        const inUscita = new Set();    // confermate o eliminate, in attesa della risposta del Foglio
+
+        // ---------- Foglio ----------
+        const ERRORI = {
+            password_sbagliata: 'Password sbagliata.',
+            troppi_tentativi: 'Troppi tentativi. Riprova tra 15 minuti.',
+            password_non_impostata: 'La password non è ancora stata impostata nel programma del Foglio.',
+            colonna_occupata: 'Nel Foglio le colonne H, I, J sono già usate da altro.',
+            base_non_identica: 'Il copiaTesto non è stato salvato identico: non ho confermato niente.',
+            richiesta_non_trovata: 'Questa richiesta non c\'è più nel Foglio.',
+            gia_fatta: 'Questa richiesta è già fatta: non si può eliminare.'
+        };
+        const spiega = e => ERRORI[e.message] || 'Non riesco a collegarmi al Foglio. Controlla la connessione e riprova.';
+
+        async function foglio(dati) {
+            const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 25000);
+            try {
+                const r = await fetch(INDIRIZZO, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ chiave, ...dati }), signal: stop.signal });
+                const esito = await r.json();
+                if (!esito.ok) throw new Error(esito.errore || 'errore');
+                return esito;
+            } catch (e) {
+                if (e.message === 'non_autorizzato') esci();
+                throw e;
+            } finally { clearTimeout(timer); }
+        }
+
+        // ---------- Ricerca nel catalogo (serve solo a trovare: il copiaTesto non si tocca mai) ----------
+        const pulisci = t => String(t || '').toLowerCase().replace(/['’‘`]/g, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+        const chiaveTesto = t => pulisci(String(t || '').replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/[-–\/&.,]/g, ' '));
+        function simili(a, b) {
+            if (a === b) return true;
+            const lungo = Math.max(a.length, b.length), max = lungo >= 9 ? 2 : 1;
+            if (Math.min(a.length, b.length) < 4 || Math.abs(a.length - b.length) > max) return false;
+            let riga = Array.from({ length: b.length + 1 }, (_, i) => i);
+            for (let i = 1; i <= a.length; i++) {
+                const nuova = [i];
+                for (let j = 1; j <= b.length; j++) nuova[j] = Math.min(riga[j] + 1, nuova[j - 1] + 1, riga[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+                riga = nuova;
+            }
+            return riga[b.length] <= max;
+        }
+        // Proposte per una richiesta: stesso titolo (anche con errori), prima quelle dello stesso artista
+        function proponi(r) {
+            const t = chiaveTesto(r.titolo), a = chiaveTesto(r.artista).split(' ').filter(Boolean);
+            const stessoArtista = b => {
+                const p = b.kArtista.split(' ').filter(Boolean);
+                return a.length && p.length && (a.every(x => p.some(y => simili(x, y))) || p.every(y => a.some(x => simili(x, y))));
+            };
+            if (!t) return [];
+            const inizio = ' ' + t + ' ';
+            const trovate = basi.filter(b => simili(t, b.kTitolo) || (t.length >= 4 && (' ' + b.kTitolo + ' ').includes(inizio)));
+            const sue = trovate.filter(stessoArtista);
+            return sue.concat(trovate.filter(b => !sue.includes(b))).slice(0, 30);
+        }
+        function cerca(frase) {
+            const parole = pulisci(frase.replace(/[-–\/&.,]/g, ' ')).split(' ').filter(Boolean);
+            if (!parole.length) return [];
+            const intera = parole.join(' ');
+            const esatte = basi.filter(b => b.ricerca.includes(intera));
+            const gia = new Set(esatte);
+            const altre = esatte.length >= 30 ? [] : basi.filter(b => !gia.has(b) && parole.every(p => b.ricerca.includes(' ' + p)));
+            if (esatte.length || altre.length) return esatte.concat(altre).slice(0, 30);
+            return basi.filter(b => { const s = b.ricerca.split(' '); return parole.every(p => s.some(w => simili(p, w))); }).slice(0, 30);
+        }
+
+        async function caricaCatalogo() {
+            try {
+                // "no-cache": chiede sempre a GitHub se c'è un database più nuovo
+                const r = await fetch('scorpio_database.json', { cache: 'no-cache' });
+                if (!r.ok) throw new Error('database');
+                basi = (await r.json()).filter(b => b.categoria === 'KARAOKE' && b.copiaTesto).map(b => ({
+                    titolo: b.titolo, artista: b.artista, copiaTesto: b.copiaTesto,
+                    kTitolo: chiaveTesto(b.titolo), kArtista: chiaveTesto(b.artista),
+                    ricerca: ' ' + pulisci(b.titolo + ' ' + b.artista + ' ' + b.copiaTesto)
+                }));
+                erroreCatalogo = false;
+            } catch (e) { erroreCatalogo = true; }
+        }
+
+        // ---------- Schermata ----------
+        const visibili = () => richieste.filter(r => !inUscita.has(r.codice));
+        function mostraStato() {
+            const n = visibili().length;
+            const catalogo = basi ? basi.length.toLocaleString('it-IT') + ' basi nel catalogo' : erroreCatalogo ? 'catalogo non caricato' : 'carico il catalogo...';
+            el('stato').textContent = `${n} da fare · ${catalogo}`;
+            el('aggiorna').textContent = aggiornando ? 'Aggiorno...' : 'Aggiorna';
+        }
+        function avvisa(testo) { el('avviso').textContent = testo || ''; el('avviso').hidden = !testo; }
+
+        function disegna() {
+            const elenco = el('elenco');
+            elenco.innerHTML = '';
+            const lista = visibili();
+            if (!lista.some(r => r.codice === aperta)) aperta = null;
+            lista.forEach(r => elenco.appendChild(scheda(r)));
+            if (!lista.length && !aggiornando) {
+                const v = crea('div', 'vuoto');
+                v.append(crea('b', '', '👍'), 'Nessuna richiesta da fare');
+                elenco.appendChild(v);
+            }
+            mostraStato();
+        }
+
+        function scheda(r) {
+            const box = crea('section', 'ric'), cima = crea('button', 'cima'), nomi = crea('span');
+            box.dataset.codice = r.codice;
+            nomi.append(crea('span', 'tit', r.titolo), crea('span', 'art', r.artista));
+            cima.append(nomi, crea('span', 'volte', r.volte === 1 ? '1 volta' : r.volte + ' volte'));
+            cima.setAttribute('aria-expanded', 'false');
+            cima.onclick = () => apri(aperta === r.codice ? null : r.codice, true);
+            box.appendChild(cima);
+            if (aperta === r.codice) apriTendina(box, r);
+            return box;
+        }
+        // Una sola tendina aperta alla volta
+        function apri(codice, scorri) {
+            aperta = codice;
+            document.querySelectorAll('.ric').forEach(box => {
+                const t = box.querySelector('.tendina');
+                if (t) t.remove();
+                box.classList.remove('aperta');
+                box.querySelector('.cima').setAttribute('aria-expanded', 'false');
+                if (box.dataset.codice === codice) {
+                    apriTendina(box, richieste.find(r => r.codice === codice));
+                    if (scorri) box.scrollIntoView({ block: 'start', behavior: 'smooth' });
+                }
+            });
+        }
+        function apriTendina(box, r) {
+            box.classList.add('aperta');
+            box.querySelector('.cima').setAttribute('aria-expanded', 'true');
+            const t = crea('div', 'tendina'), casella = crea('input'), nota = crea('div', 'nota'), lista = crea('div');
+            const fatto = crea('button', 'grande conferma', 'CONFERMA FATTO'), via = crea('button', 'elimina', 'ELIMINA');
+            let scelta = null, attesa = null;
+            casella.type = 'text';
+            casella.value = r.titolo;
+            casella.placeholder = 'Cerca nel catalogo';
+            casella.setAttribute('aria-label', 'Cerca nel catalogo');
+            casella.setAttribute('enterkeyhint', 'search');
+            casella.autocomplete = 'off';
+            casella.setAttribute('autocorrect', 'off');
+
+            const mostra = trovate => {
+                scelta = null;
+                fatto.disabled = true;
+                lista.innerHTML = '';
+                nota.className = 'nota' + (trovate.length ? '' : ' niente');
+                nota.textContent = trovate.length ? 'Basi trovate nel catalogo: tocca quella giusta'
+                    : 'Nessuna base trovata. Prova a scrivere titolo o artista in un altro modo. Se la base è nuova, carica prima il database su GitHub, aspetta qualche minuto e tocca Aggiorna.';
+                trovate.forEach(b => {
+                    const riga = crea('button', 'base'), testi = crea('span');
+                    testi.append(crea('b', '', b.titolo + ' – ' + b.artista), crea('small', '', b.copiaTesto));
+                    riga.append(crea('i'), testi);
+                    riga.setAttribute('aria-pressed', 'false');
+                    riga.onclick = () => {
+                        lista.querySelectorAll('.base').forEach(x => { x.classList.toggle('scelta', x === riga); x.setAttribute('aria-pressed', x === riga); });
+                        scelta = b;
+                        fatto.disabled = false;
+                        casella.blur();
+                    };
+                    lista.appendChild(riga);
+                });
+            };
+            const calcola = () => {
+                if (!basi) {
+                    lista.innerHTML = '';
+                    fatto.disabled = true;
+                    nota.className = 'nota';
+                    nota.textContent = erroreCatalogo ? 'Il catalogo non si è caricato. Tocca Aggiorna.' : 'Carico il catalogo...';
+                    return;
+                }
+                const frase = casella.value.trim();
+                let trovate = frase === r.titolo.trim() ? proponi(r) : cerca(frase);
+                if (!trovate.length && frase === r.titolo.trim()) trovate = cerca(r.titolo + ' ' + r.artista);
+                mostra(trovate);
+            };
+            casella.oninput = () => { clearTimeout(attesa); attesa = setTimeout(calcola, 250); };
+            casella.onkeydown = e => { if (e.key === 'Enter') { clearTimeout(attesa); calcola(); casella.blur(); } };
+            fatto.onclick = () => { if (scelta) conferma(r, scelta); };
+            via.onclick = () => {
+                via.hidden = true;
+                const s = crea('div', 'sicuro'), tasti = crea('div'), si = crea('button', 'si', 'Sì, elimina'), no = crea('button', '', 'No');
+                s.append('Elimino questa richiesta? Chi l\'ha chiesta non riceverà nessun avviso.', tasti);
+                tasti.append(no, si);
+                no.onclick = () => { s.remove(); via.hidden = false; };
+                si.onclick = () => elimina(r);
+                t.appendChild(s);
+                s.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            };
+            t.append(casella, nota, lista, fatto, via);
+            t.ricalcola = calcola;
+            box.appendChild(t);
+            calcola();
+        }
+
+        // ---------- Azioni ----------
+        let timerBarra = null;
+        function mostraBarra(testo, annulla) {
+            clearTimeout(timerBarra);
+            el('barraTesto').textContent = testo;
+            el('barraAnnulla').hidden = !annulla;
+            el('barraAnnulla').onclick = () => { el('barra').hidden = true; annulla(); };
+            el('barra').hidden = false;
+            timerBarra = setTimeout(() => { el('barra').hidden = true; }, SECONDI_ANNULLA * 1000);
+        }
+        function toglidallaLista(codice) {
+            richieste = richieste.filter(r => r.codice !== codice);
+            memoria.scrivi('lista', richieste);
+        }
+        function rimetti(r) {
+            inUscita.delete(r.codice);
+            if (!richieste.some(x => x.codice === r.codice)) richieste.push(r);
+            richieste.sort((a, b) => b.volte - a.volte);
+            memoria.scrivi('lista', richieste);
+            disegna();
+        }
+
+        function conferma(r, base) {
+            avvisa('');
+            inUscita.add(r.codice);
+            aperta = null;
+            disegna();
+            const salvataggio = foglio({ azione: 'conferma', codice: r.codice, base: base.copiaTesto });
+            let annullata = false;
+            mostraBarra('Fatto: ' + base.titolo, async () => {
+                annullata = true;
+                try { await salvataggio; } catch (e) { return; }
+                try { await foglio({ azione: 'annulla', codice: r.codice }); rimetti(r); }
+                catch (e) { toglidallaLista(r.codice); inUscita.delete(r.codice); avvisa('Non sono riuscito ad annullare "' + r.titolo + '": risulta ancora fatta. ' + spiega(e)); }
+            });
+            salvataggio.then(() => {
+                if (!annullata) { toglidallaLista(r.codice); }
+            }).catch(e => {
+                el('barra').hidden = true;
+                rimetti(r);
+                avvisa('"' + r.titolo + '" non è stata confermata. ' + spiega(e));
+                window.scrollTo(0, 0);
+            });
+        }
+
+        async function elimina(r) {
+            avvisa('');
+            inUscita.add(r.codice);
+            aperta = null;
+            disegna();
+            try {
+                await foglio({ azione: 'elimina', codice: r.codice });
+                toglidallaLista(r.codice);
+                mostraBarra('Eliminata: ' + r.titolo, null);
+            } catch (e) {
+                rimetti(r);
+                avvisa('"' + r.titolo + '" non è stata eliminata. ' + spiega(e));
+                window.scrollTo(0, 0);
+            }
+        }
+
+        async function aggiorna() {
+            if (aggiornando || !chiave) return;
+            aggiornando = true;
+            mostraStato();
+            const catalogo = caricaCatalogo().then(() => {
+                mostraStato();
+                const t = document.querySelector('.tendina');
+                // Non disturbare se ha già scelto una base
+                if (t && !t.querySelector('.scelta')) t.ricalcola();
+            });
+            try {
+                const partite = new Set(inUscita);
+                const nuove = (await foglio({ azione: 'lista' })).richieste;
+                avvisa('');
+                // Una richiesta confermata mentre la lista era in viaggio non deve riapparire
+                const primaConferma = new Set([...inUscita].filter(c => !partite.has(c)));
+                const cambiata = JSON.stringify(nuove) !== JSON.stringify(richieste);
+                richieste = nuove;
+                [...inUscita].forEach(c => { if (!nuove.some(r => r.codice === c) && !primaConferma.has(c)) inUscita.delete(c); });
+                memoria.scrivi('lista', visibili());
+                aggiornando = false;
+                if (cambiata && !aperta) disegna();
+                else if (cambiata) aggiungiSenzaChiudere();
+                else if (!richieste.length) disegna();
+            } catch (e) {
+                if (chiave) avvisa(spiega(e) + (richieste.length ? ' Vedi l\'ultima lista ricordata.' : ''));
+            }
+            await catalogo;
+            aggiornando = false;
+            mostraStato();
+        }
+        // Con una tendina aperta la lista si aggiorna attorno, senza chiuderla
+        function aggiungiSenzaChiudere() {
+            const tenuta = document.querySelector('.ric.aperta'), elenco = el('elenco');
+            if (!tenuta || !visibili().some(r => r.codice === aperta)) { disegna(); return; }
+            [...elenco.children].forEach(x => { if (x !== tenuta) x.remove(); });
+            let dopo = false;
+            visibili().forEach(r => {
+                if (r.codice === aperta) { dopo = true; return; }
+                if (dopo) elenco.appendChild(scheda(r)); else elenco.insertBefore(scheda(r), tenuta);
+            });
+        }
+
+        // ---------- Ingresso ----------
+        function esci() {
+            chiave = null;
+            memoria.togli('chiave');
+            memoria.togli('lista');
+            richieste = [];
+            el('pannello').hidden = true;
+            el('barra').hidden = true;
+            el('porta').hidden = false;
+        }
+        function avvia() {
+            el('porta').hidden = true;
+            el('pannello').hidden = false;
+            aggiornando = false;
+            aggiorna();
+            disegna();
+        }
+        el('porta').onsubmit = async e => {
+            e.preventDefault();
+            if (el('entra').disabled) return;
+            const password = el('password').value;
+            if (!password.trim()) { el('password').focus(); return; }
+            el('entra').disabled = true;
+            el('erroreporta').textContent = '';
+            try {
+                chiave = (await foglio({ azione: 'entra', password })).chiave;
+                memoria.scrivi('chiave', chiave);
+                el('password').value = '';
+                avvia();
+            } catch (err) { el('erroreporta').textContent = spiega(err); }
+            el('entra').disabled = false;
+        };
+        el('aggiorna').onclick = aggiorna;
+        // Quando riapre l'app dopo averla lasciata in secondo piano
+        document.addEventListener('visibilitychange', () => { if (!document.hidden && chiave) aggiorna(); });
+
+        if (chiave) avvia(); else el('porta').hidden = false;
+    </script>
+</body>
+</html>

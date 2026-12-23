@@ -13,8 +13,7 @@
     <link rel="apple-touch-icon" href="logo_scorpio.png">
     
     <style>
-        body { margin: 0; padding: 0; font-family: 'Montserrat', sans-serif; background-image: url('logo_scorpio.png'); background-size: cover; background-position: center; background-repeat: no-repeat; background-attachment: fixed; background-color: #000; color: #fff; min-height: 100vh; overflow-x: hidden; }
-        body::before { content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.92); z-index: -1; }
+        body { margin: 0; padding: 0; font-family: 'Montserrat', sans-serif; background-image: linear-gradient(rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.92)), url('logo_scorpio.png'); background-size: cover; background-position: center; background-repeat: no-repeat; background-attachment: fixed; background-color: #000; color: #fff; min-height: 100vh; overflow-x: hidden; }
         
         .navbar-fissa { 
     position: fixed; top: 0; left: 0; width: 100%; box-sizing: border-box; height: 60px; 
@@ -685,7 +684,7 @@
                 const testoCopia = (traduzioni[lang] && traduzioni[lang].copy_btn) ? traduzioni[lang].copy_btn : "Copia";
 
                 const htmlVetrina = basiRecenti.map(b => {
-                    const testoSicuro = b.copiaTesto.replace(/'/g, "\\'").replace(/"/g, "&quot;");
+                    const testoSicuro = b.copiaTesto.replace(/&/g, "&amp;").replace(/'/g, "\\'").replace(/"/g, "&quot;");
                     const titoloCondivisione = b.titolo.replace(/\(.*?\)/g, '').replace(/\[.*?\]/g, '').trim().replace(/'/g, "\\'").replace(/"/g, "&quot;");
                     
                     return `
@@ -891,7 +890,7 @@
                     }
                 }
                 
-                const testoSicuro = b.copiaTesto.replace(/'/g, "\\'").replace(/"/g, "&quot;");
+                const testoSicuro = b.copiaTesto.replace(/&/g, "&amp;").replace(/'/g, "\\'").replace(/"/g, "&quot;");
                 const titoloCondivisione = b.titolo.replace(/\(.*?\)/g, '').replace(/\[.*?\]/g, '').trim().replace(/'/g, "\\'").replace(/"/g, "&quot;");
                 const favClass = preferiti.includes(b.copiaTesto) ? 'attivo' : '';
                 
@@ -1017,6 +1016,17 @@
                 <button class="share-btn"><img src="starmaker.png" alt="StarMaker"></button>`;
             riga.querySelector('.copy-btn').onclick = () => window.copia(b.copiaTesto);
             riga.querySelector('.share-btn').onclick = () => window.condividi(b.titolo.replace(/\(.*?\)|\[.*?\]/g, '').trim());
+            return riga;
+        }
+
+        // La base confermata da Maurizio: solo se nel database c'è quel copiaTesto identico
+        const trovaBase = copiaTesto => soloKaraoke().find(b => b.copiaTesto === copiaTesto) || null;
+
+        // Richiesta esaudita di cui non si trova la base: si mostra lo stesso, senza Copia
+        function rigaSenzaCopia(titolo, artista) {
+            const riga = document.createElement('div');
+            riga.className = 'track-item';
+            riga.innerHTML = `<div class="meta-col"><div class="artist-col">${sicuro(artista)}</div><div class="title-col">${sicuro(titolo)}</div></div>`;
             return riga;
         }
 
@@ -1160,6 +1170,18 @@
             return esito;
         }
 
+        async function chiediAlFoglio(dati, signal) {
+            const risposta = await fetch(INDIRIZZO_RICHIESTE, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(dati),
+                signal
+            });
+            const esito = await risposta.json();
+            if (!esito.ok) throw new Error(esito.errore || 'non_riuscita');
+            return esito;
+        }
+
         let invioInCorso = false;
         async function inviaRichiesta(ancheSeEsiste) {
             if (invioInCorso) return;
@@ -1172,15 +1194,15 @@
 
             const titolo = elemento('reqTitolo').value.trim(), artista = elemento('reqArtista').value.trim();
             const gia = ancheSeEsiste ? null : trovaNelCatalogo(titolo, artista);
-            if (gia) {
+            const mostraGia = brano => {
                 const esito = mostraEsito('ok', '🎉 ' + sicuro(t.gia));
-                esito.appendChild(rigaBrano(gia));
+                esito.appendChild(rigaBrano(brano));
                 const no = document.createElement('button');
                 no.type = 'button'; no.className = 'ric-link'; no.innerText = t.gia_no;
                 no.onclick = () => inviaRichiesta(true);
                 esito.appendChild(no);
-                return;
-            }
+            };
+            if (gia) { mostraGia(gia); return; }
             if (mieRichieste.some(r => chiaveTesto(r.t) === chiaveTesto(titolo) && chiaveTesto(r.a) === chiaveTesto(artista))) {
                 mostraEsito('ok', '👍 ' + sicuro(t.doppia));
                 return;
@@ -1193,16 +1215,17 @@
             const stop = new AbortController();
             const timer = setTimeout(() => stop.abort(), 20000);
             try {
-                const risposta = await fetch(INDIRIZZO_RICHIESTE, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ titolo, artista, lingua: linguaSito }),
-                    signal: stop.signal
-                });
-                const dati = await risposta.json();
-                if (!dati.ok) throw new Error(dati.errore || 'non_salvata');
+                const invia = forza => chiediAlFoglio({ titolo, artista, lingua: linguaSito, v: 89, forza }, stop.signal);
+                let dati = await invia(ancheSeEsiste);
+                if (dati.gia) {
+                    // Maurizio l'ha già preparata per chi l'aveva scritta allo stesso modo
+                    const pronta = trovaBase(dati.gia);
+                    if (pronta) { mostraGia(pronta); return; }
+                    dati = await invia(true);
+                }
 
-                if (!ancheSeEsiste) { mieRichieste.push({ t: titolo, a: artista }); salvaMieRichieste(); }
+                mieRichieste.push({ t: titolo, a: artista, c: dati.codice });
+                salvaMieRichieste();
                 if (window.umami) window.umami.track('Richiesta Brano In-App', { artista: artista, brano: titolo });
                 elemento('ricModulo').style.display = 'none';
                 const esito = mostraEsito('ok', `✅ ${sicuro(t.ok)}<span>${sicuro(artista)} – ${sicuro(titolo)}</span><small>${sicuro(t.ok2)}</small>`);
@@ -1229,8 +1252,11 @@
             arrivateInCarico = true;
             try {
                 const dati = await (await fetch(INDIRIZZO_RICHIESTE)).json();
+                if (!dati.arrivate) throw new Error(dati.errore || 'elenco_vuoto');
                 const visti = new Set();
-                arrivate = (dati.arrivate || []).map(r => trovaNelCatalogo(r.titolo, r.artista)).filter(b => b && !visti.has(b) && visti.add(b));
+                arrivate = dati.arrivate
+                    .map(r => ({ r, b: r.base ? trovaBase(r.base) : trovaNelCatalogo(r.titolo, r.artista) }))
+                    .filter(x => !x.b || (!visti.has(x.b) && visti.add(x.b)));
                 mostraArrivate(10);
             } catch (errore) {
                 console.error('Elenco richieste non disponibile:', errore);
@@ -1241,14 +1267,22 @@
         function mostraArrivate(quante) {
             const lista = elemento('ricLista');
             lista.innerHTML = '';
-            arrivate.slice(0, quante).forEach(b => lista.appendChild(rigaBrano(b)));
+            arrivate.slice(0, quante).forEach(x => lista.appendChild(x.b ? rigaBrano(x.b) : rigaSenzaCopia(x.r.titolo, x.r.artista)));
             elemento('ricArrivate').style.display = arrivate.length ? 'block' : 'none';
             elemento('ricAltre').style.display = arrivate.length > quante ? 'inline-block' : 'none';
         }
 
-        // ---- Avviso a chi aveva chiesto una canzone che adesso è nel catalogo ----
-        function controllaMieRichieste() {
-            const pronte = mieRichieste.map(r => ({ r, b: trovaNelCatalogo(r.t, r.a) })).filter(x => x.b);
+        // ---- Avviso a chi aveva chiesto una canzone che Maurizio ha confermato ----
+        async function controllaMieRichieste() {
+            if (!mieRichieste.length) return;
+            const chieste = mieRichieste.slice(-50);
+            let esiti = [];
+            try { esiti = (await chiediAlFoglio({ azione: 'mie', richieste: chieste })).esiti || []; }
+            catch (errore) { console.error('Avviso richieste non disponibile:', errore); }
+            const pronte = chieste.map((r, i) => {
+                const e = esiti[i];
+                return { r, b: e && e.fatto ? (e.base ? trovaBase(e.base) : trovaNelCatalogo(r.t, r.a)) : null };
+            }).filter(x => x.b);
             if (!pronte.length) return;
             const t = testiRic(), avviso = elemento('avvisoArrivata');
             avviso.innerHTML = `<strong>🎉 ${sicuro(pronte.length > 1 ? t.tue : t.tua)}</strong><button type="button" class="chiudi" aria-label="${sicuro(t.chiudi)}">✕</button>`;
