@@ -52,6 +52,19 @@
         .sicuro div { display: flex; gap: 10px; margin-top: 12px; }
         .sicuro button { flex: 1; min-height: 50px; border-radius: 12px; border: 1px solid #5a5a66; background: #1b1b21; font-weight: 700; }
         .sicuro button.si { background: #c93b3b; border-color: #c93b3b; }
+        .controllo { background: #1b1b21; border: 1px solid #44444f; border-radius: 16px; padding: 13px 16px; margin-bottom: 14px; color: #b5b5bf; font-size: 15px; }
+        .controllo.bene { background: #10261a; border-color: #35c46a; }
+        .controllo.male { background: #3a1717; border-color: #a14444; }
+        .controllo strong { display: block; font-size: 18px; }
+        .controllo.bene strong { color: #7fe3a4; }
+        .controllo.male strong { color: #ffb3b3; }
+        .controllo small { display: block; font-size: 14px; color: #c4c4cc; margin: 2px 0 8px; }
+        .controllo .rigo { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid rgba(255, 255, 255, .14); color: #dcdce2; font-size: 16px; }
+        .controllo .rigo span { min-width: 0; overflow-wrap: anywhere; }
+        .controllo .rigo span small { margin: 1px 0 0; }
+        .controllo .rigo b { flex: none; max-width: 45%; text-align: right; color: #fff; }
+        .controllo button { display: block; width: 100%; min-height: 48px; margin-top: 10px; background: none; border: 1px solid #a14444; border-radius: 12px; color: #ffb3b3; font-size: 16px; font-weight: 700; }
+        .controllo button.singola { min-height: 46px; margin: 2px 0 14px; }
         .copie { background: #14181f; border: 1px solid #3b4a63; border-radius: 16px; margin-bottom: 20px; overflow: hidden; }
         .copie-cima { position: relative; display: block; width: 100%; min-height: 72px; padding: 12px 44px 12px 16px; background: none; border: none; text-align: left; }
         .copie-cima strong { display: block; color: #9fc3ff; font-size: 15px; }
@@ -119,6 +132,7 @@
         <div class="testata"><h1>Richieste Scorpio</h1><button type="button" id="aggiorna">Aggiorna</button></div>
         <div class="stato" id="stato"></div>
         <div class="avviso" id="avviso" role="alert" hidden></div>
+        <section class="controllo" id="controllo" hidden></section>
         <section class="copie" id="copie" hidden></section>
         <div id="elenco"></div>
         <div class="numerino" id="numerino" hidden><span id="numerinoTesto"></span><button type="button" id="numerinoAttiva">Attiva</button></div>
@@ -128,7 +142,7 @@
 
     <script>
         const INDIRIZZO = 'https://script.google.com/macros/s/AKfycbzwlPLgjXdJuuWqEY22ukf8MhQjFGWPneJZqStG3XGp33UCwvSioF1fGaFw7PWXd_9JQQ/exec';
-        const VERSIONE = 'v96';
+        const VERSIONE = 'v98';
         const SECONDI_ANNULLA = 8;
         const el = id => document.getElementById(id);
         const crea = (tag, classe, testo) => {
@@ -147,6 +161,7 @@
         let chiave = memoria.leggi('chiave');
         let richieste = memoria.leggi('lista') || [];
         let basi = null, erroreCatalogo = false, aggiornando = false;
+        let online = null;             // il database appena letto dal sito, serve al controllo
         let aperta = null;             // codice della richiesta con la tendina aperta
         const inUscita = new Set();    // confermate o eliminate, in attesa della risposta del Foglio
 
@@ -215,17 +230,161 @@
         }
 
         async function caricaCatalogo() {
+            online = null;
             try {
                 // "no-cache": chiede sempre a GitHub se c'è un database più nuovo
                 const r = await fetch('scorpio_database.json', { cache: 'no-cache' });
                 if (!r.ok) throw new Error('database');
-                basi = (await r.json()).filter(b => b.categoria === 'KARAOKE' && b.copiaTesto).map(b => ({
+                const byte = await r.arrayBuffer();
+                let righe;
+                try { righe = JSON.parse(new TextDecoder().decode(byte)); if (!Array.isArray(righe)) throw 0; }
+                catch (e) { online = { rotto: true }; throw e; }
+                online = { righe, byte };
+                basi = righe.filter(b => b.categoria === 'KARAOKE' && b.copiaTesto).map(b => ({
                     titolo: b.titolo, artista: b.artista, copiaTesto: b.copiaTesto,
                     kTitolo: chiaveTesto(b.titolo), kArtista: chiaveTesto(b.artista),
                     ricerca: ' ' + pulisci(b.titolo + ' ' + b.artista + ' ' + b.copiaTesto)
                 }));
                 erroreCatalogo = false;
             } catch (e) { erroreCatalogo = true; }
+        }
+
+        // ---------- Controllo del database: quello online contro quello pubblicato prima. Guarda soltanto, non cambia niente ----------
+        const GITHUB = 'https://api.github.com/repos/elkar1974/scorpio-edition/';
+        const CAMPI = ['titolo', 'artista', 'copiaTesto', 'data'];
+        async function daGithub(indirizzo, grezzo) {
+            const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 40000);
+            try {
+                const r = await fetch(GITHUB + indirizzo, { cache: 'no-cache', headers: { Accept: grezzo ? 'application/vnd.github.raw+json' : 'application/vnd.github+json' }, signal: stop.signal });
+                if (!r.ok) throw new Error('github ' + r.status);
+                return await r.json();
+            } finally { clearTimeout(timer); }
+        }
+        // L'impronta con cui GitHub riconosce un file: se e' uguale, il file e' identico
+        async function improntaDi(byte) {
+            const testa = new TextEncoder().encode('blob ' + byte.byteLength + '\0'), tutto = new Uint8Array(testa.length + byte.byteLength);
+            tutto.set(testa);
+            tutto.set(new Uint8Array(byte), testa.length);
+            return [...new Uint8Array(await crypto.subtle.digest('SHA-1', tutto))].map(x => x.toString(16).padStart(2, '0')).join('');
+        }
+        const improntaIn = async commit => (await daGithub('git/trees/' + commit)).tree.find(f => f.path === 'scorpio_database.json').sha;
+
+        function confrontaDatabase(prima, adesso) {
+            const intera = b => JSON.stringify([...CAMPI, 'categoria'].map(c => b[c]));
+            const conta = new Map();
+            prima.forEach(b => { const k = intera(b); if (!conta.has(k)) conta.set(k, []); conta.get(k).push(b); });
+            let nuove = adesso.filter(b => { const uguali = conta.get(intera(b)); return !(uguali && uguali.length && uguali.pop()); });
+            let perse = [...conta.values()].flat();
+            // Una base persa e una nuova che si somigliano sono la stessa base, modificata
+            const cambiate = [];
+            [b => b.copiaTesto, b => b.song_id, b => b.titolo && b.artista && b.titolo + '\n' + b.artista].forEach(segno => {
+                perse = perse.filter(b => {
+                    const s = segno(b), i = s ? nuove.findIndex(n => n.categoria === b.categoria && segno(n) === s) : -1;
+                    if (i < 0) return true;
+                    const [n] = nuove.splice(i, 1);
+                    cambiate.push({ tipo: 'cambiata', titolo: b.titolo, artista: b.artista, categoria: b.categoria, nota: 'cambiato: ' + CAMPI.filter(c => b[c] !== n[c]).join(', '), segno: intera(b) + intera(n) });
+                    return false;
+                });
+            });
+            const karaoke = lista => lista.filter(b => b.categoria === 'KARAOKE').length;
+            const vuote = adesso.map(b => ({ b, manca: ['titolo', 'artista', 'copiaTesto', 'categoria'].filter(c => !String(b[c] || '').trim()) })).filter(x => x.manca.length);
+            return {
+                prima: karaoke(prima), aggiunte: karaoke(nuove), perse: karaoke(perse), totale: karaoke(adesso), altre: nuove.length - karaoke(nuove),
+                problemi: [
+                    ...perse.map(b => ({ tipo: 'mancante', titolo: b.titolo, artista: b.artista, categoria: b.categoria, nota: 'manca', segno: intera(b) })),
+                    ...cambiate,
+                    ...vuote.map(({ b, manca }) => ({ tipo: 'vuota', titolo: b.titolo, artista: b.artista, categoria: b.categoria, nota: 'vuoto: ' + manca.join(', '), segno: 'vuota' + intera(b) }))
+                ]
+            };
+        }
+
+        const daVedere = esito => esito.problemi.filter(p => !p.vista);
+        let controllando = false, tuttiIProblemi = false;
+        async function controllaDatabase() {
+            if (controllando || !online) return;
+            if (online.rotto) { disegnaControllo(null, 'rotto'); return; }
+            controllando = true;
+            const { righe, byte } = online;
+            const salvato = memoria.leggi('controllo');
+            let impronta = null;
+            try {
+                impronta = await improntaDi(byte);
+                const storia = await daGithub('commits?path=scorpio_database.json&per_page=2');
+                if (salvato && salvato.impronta === impronta && salvato.commit === storia[0].sha) { disegnaControllo(salvato); return; }
+                if (await improntaIn(storia[0].sha) !== impronta) { disegnaControllo(null, 'attesa'); return; }
+                // Si parte dall'ultimo database buono. Dopo un allarme resta quello di prima dell'allarme, cosi' si vede se e' stato sistemato
+                let base = salvato && (salvato.impronta === impronta || daVedere(salvato).length ? salvato.base : salvato.impronta), prima = null;
+                if (base) prima = await daGithub('git/blobs/' + base, true).catch(() => null);
+                if (!prima) { base = await improntaIn(storia[1].sha); prima = await daGithub('git/blobs/' + base, true); }
+                const esito = { ...confrontaDatabase(prima, righe), impronta, base, commit: storia[0].sha, quando: storia[0].commit.committer.date };
+                // I brani a cui ha gia' detto "va bene" non tornano rossi mentre sistema gli altri
+                if (salvato && salvato.base === base) {
+                    const visti = new Set(salvato.problemi.filter(p => p.vista).map(p => p.segno));
+                    esito.problemi.forEach(p => { if (visti.has(p.segno)) p.vista = true; });
+                }
+                tuttiIProblemi = false;
+                memoria.scrivi('controllo', esito);
+                disegnaControllo(esito);
+            } catch (e) {
+                if (salvato && salvato.impronta === impronta) disegnaControllo(salvato); else disegnaControllo(null, 'errore');
+            } finally { controllando = false; }
+        }
+        const AVVISI_CONTROLLO = {
+            rotto: ['male', '⚠️ Il database non si legge', 'I clienti non vedono il catalogo. Ricarica su GitHub il database di prima.'],
+            attesa: ['', '', 'GitHub sta ancora pubblicando il database nuovo. Tocca Aggiorna tra qualche minuto per il controllo.'],
+            errore: ['', '', 'Controllo del database non riuscito. Tocca Aggiorna per riprovare.']
+        };
+        function disegnaControllo(esito, avviso) {
+            const box = el('controllo');
+            box.innerHTML = '';
+            box.hidden = false;
+            if (!esito) {
+                const [classe, titolo, testo] = AVVISI_CONTROLLO[avviso];
+                box.className = 'controllo ' + classe;
+                if (titolo) box.appendChild(crea('strong', '', titolo));
+                box.append(testo);
+                return;
+            }
+            const n = x => x.toLocaleString('it-IT'), aperti = daVedere(esito), male = aperti.length > 0;
+            const [mancanti, cambiate, vuote] = ['mancante', 'cambiata', 'vuota'].map(tipo => aperti.filter(p => p.tipo === tipo).length);
+            const rigo = (nome, valore, sotto) => {
+                const r = crea('div', 'rigo'), s = crea('span', '', nome);
+                if (sotto) s.appendChild(crea('small', '', sotto));
+                r.append(s, crea('b', '', valore));
+                box.appendChild(r);
+            };
+            const allarmi = [
+                mancanti && (mancanti === 1 ? 'manca 1 base' : 'mancano ' + n(mancanti) + ' basi'),
+                cambiate && (cambiate === 1 ? '1 base è cambiata' : n(cambiate) + ' basi sono cambiate'),
+                vuote && (vuote === 1 ? '1 base ha un dato vuoto' : n(vuote) + ' basi hanno un dato vuoto')
+            ].filter(Boolean).join(', ');
+            box.className = 'controllo ' + (male ? 'male' : 'bene');
+            box.appendChild(crea('strong', '', male ? '⚠️ ' + allarmi[0].toUpperCase() + allarmi.slice(1) : '✅ Database a posto'));
+            box.appendChild(crea('small', '', 'Caricato ' + new Date(esito.quando).toLocaleString('it-IT', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })));
+            rigo('Basi di prima', n(esito.prima));
+            rigo('Aggiunte', esito.aggiunte ? '+ ' + n(esito.aggiunte) : '0');
+            if (esito.altre) rigo('Radio e inediti aggiunti', '+ ' + n(esito.altre));
+            if (!male) rigo('Mancanti o cambiate', esito.problemi.length ? n(esito.problemi.length) + ', già viste' : '0');
+            else if (esito.perse) rigo('Mancanti', '− ' + n(esito.perse));
+            rigo('Totale adesso', n(esito.totale));
+            if (!male) return;
+            const vaBene = (quali, testo) => {
+                const segna = si => { quali.forEach(p => { p.vista = si; }); memoria.scrivi('controllo', esito); disegnaControllo(esito); };
+                segna(true);
+                mostraBarra(testo, () => segna(false));
+            };
+            const mostrati = tuttiIProblemi ? aperti : aperti.slice(0, 10);
+            mostrati.forEach(p => {
+                rigo(p.titolo || '(senza titolo)', p.nota, (p.artista || '(senza artista)') + (p.categoria === 'KARAOKE' ? '' : ' · ' + (p.categoria || 'senza categoria')));
+                const va = crea('button', 'singola', 'Va bene così, l\'ho voluto io');
+                va.onclick = () => vaBene([p], 'Va bene: ' + (p.titolo || 'base senza titolo'));
+                box.appendChild(va);
+            });
+            if (mostrati.length < aperti.length) {
+                const altri = crea('button', '', 'Mostra tutte (' + n(aperti.length) + ')');
+                altri.onclick = () => { tuttiIProblemi = true; disegnaControllo(esito); };
+                box.appendChild(altri);
+            }
         }
 
         // ---------- Schermata ----------
@@ -597,6 +756,7 @@
             const conteggio = caricaCopie();
             const catalogo = caricaCatalogo().then(() => {
                 mostraStato();
+                controllaDatabase();
                 if (copieAperte) disegnaCopie();
                 const t = document.querySelector('.tendina');
                 // Non disturbare se ha già scelto una base

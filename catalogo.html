@@ -942,7 +942,7 @@
         const INDIRIZZO_RICHIESTE = 'https://script.google.com/macros/s/AKfycbzwlPLgjXdJuuWqEY22ukf8MhQjFGWPneJZqStG3XGp33UCwvSioF1fGaFw7PWXd_9JQQ/exec';
         const linguaSito = new URLSearchParams(window.location.search).get('lang') || 'it';
         const testiRic = () => (traduzioni[linguaSito] || traduzioni.it).ric;
-        const VERSIONE = 'v96';
+        const VERSIONE = 'v98';
         const elemento = id => document.getElementById(id);
         const sicuro = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const soloKaraoke = () => basi.filter(b => b.categoria === 'KARAOKE');
