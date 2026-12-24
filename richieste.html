@@ -72,6 +72,22 @@
         .copie-cima b { font-size: 19px; color: #fff; }
         .copie-cima::after, .voce-cima::after { content: '\25BC'; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: #9fc3ff; font-size: 14px; }
         .copie-cima[aria-expanded=true]::after, .voce-cima[aria-expanded=true]::after { content: '\25B2'; }
+        .copie.reg { background: #1f1626; border-color: #6b4a86; }
+        .copie.reg .copie-cima strong { color: #d9b3ff; }
+        .copie.reg .copie-cima small { display: block; color: #b5b5bf; font-size: 14px; margin-top: 2px; }
+        .copie.reg .copie-cima small.fermo { color: #ffd9a0; }
+        .copie.reg .copie-cima::after, .copie.reg .voce-cima::after { color: #d9b3ff; }
+        .copie.reg .periodo button { border-color: #6b4a86; }
+        .copie.reg .periodo button[aria-pressed=true] { background: #3a2450; border-color: #d9b3ff; }
+        .copie.reg .voce { border-top-color: #3d2b4d; }
+        .copie.reg .nota-periodo { margin: 0; padding: 0 16px 12px; color: #b5b5bf; font-size: 15px; }
+        .cresciuta { display: flex; align-items: center; gap: 12px; padding: 9px 0; font-size: 16px; }
+        .cresciuta + .cresciuta { border-top: 1px solid #3d2b4d; }
+        .cresciuta i { flex: none; width: 26px; font-style: normal; color: #b5b5bf; font-size: 14px; }
+        .cresciuta span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+        .cresciuta small { display: block; color: #b5b5bf; font-size: 14px; margin-top: 2px; }
+        .cresciuta b { flex: none; }
+        .altre { display: block; width: 100%; min-height: 46px; margin-top: 8px; background: none; border: 1px solid #6b4a86; border-radius: 12px; color: #d9b3ff; font-size: 16px; font-weight: 700; }
         .periodo { display: flex; gap: 8px; padding: 2px 16px 14px; }
         .periodo button { flex: 1; min-height: 44px; border-radius: 10px; border: 1px solid #3b4a63; background: none; font-size: 15px; color: #dcdce2; }
         .periodo button[aria-pressed=true] { background: #22304a; border-color: #6ea8ff; color: #fff; font-weight: 700; }
@@ -134,6 +150,7 @@
         <div class="avviso" id="avviso" role="alert" hidden></div>
         <section class="controllo" id="controllo" hidden></section>
         <section class="copie" id="copie" hidden></section>
+        <section class="copie reg" id="registrazioni" hidden></section>
         <div id="elenco"></div>
         <div class="numerino" id="numerino" hidden><span id="numerinoTesto"></span><button type="button" id="numerinoAttiva">Attiva</button></div>
     </main>
@@ -142,7 +159,7 @@
 
     <script>
         const INDIRIZZO = 'https://script.google.com/macros/s/AKfycbzwlPLgjXdJuuWqEY22ukf8MhQjFGWPneJZqStG3XGp33UCwvSioF1fGaFw7PWXd_9JQQ/exec';
-        const VERSIONE = 'v98';
+        const VERSIONE = 'v99';
         const SECONDI_ANNULLA = 8;
         const el = id => document.getElementById(id);
         const crea = (tag, classe, testo) => {
@@ -680,12 +697,67 @@
                 box.appendChild(voce);
             });
         }
+        // ---------- Registrazioni: le conta il PC ogni sera, il Foglio tiene l'ultimo conteggio, qui si guarda e basta ----------
+        const reg = { aperte: false, voce: null, periodo: 'ultimo', quante: 10 };
+        const PERIODI_REG = [['ultimo', 'Ultimo'], ['sette', '7 giorni'], ['trenta', '30 giorni']];
+        const VOCI_REG = [
+            ['brani', 'Le più cresciute', 'basi', ([titolo, artista, nuove, totale]) => [titolo, artista + ' · ' + numero(totale) + ' in totale', nuove]],
+            ['artisti', 'Artisti più cantati', 'quantiArtisti', ([artista, nuove]) => [artista, '', nuove]]
+        ];
+        function disegnaRegistrazioni() {
+            const box = el('registrazioni'), r = copie && copie.registrazioni;
+            box.hidden = !r;
+            box.innerHTML = '';
+            if (!r) return;
+            const giornoScritto = (ms, conOra) => new Date(ms).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' }) + (conOra ? ', ' + new Date(ms).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : '');
+            const cima = crea('button', 'copie-cima'), numeri = crea('span'), fermoDa = Math.floor((Date.now() - r.quando) / 86400000);
+            numeri.append(crea('b', '', '+ ' + numero(r.nuove)), ' nuove · ', crea('b', '', numero(r.totali)), ' totali');
+            cima.append(crea('strong', '', 'Registrazioni'), numeri, crea('small', fermoDa >= 2 ? 'fermo' : '', 'Conteggio del ' + giornoScritto(r.quando, true) + (fermoDa >= 2 ? ' (' + fermoDa + ' giorni fa)' : '')));
+            cima.setAttribute('aria-expanded', reg.aperte);
+            cima.onclick = () => { reg.aperte = !reg.aperte; reg.voce = null; reg.quante = 10; disegnaRegistrazioni(); };
+            box.appendChild(cima);
+            if (!reg.aperte) return;
+            const scelta = crea('div', 'periodo'), p = r[reg.periodo];
+            PERIODI_REG.forEach(([k, nome]) => {
+                const b = crea('button', '', nome);
+                b.setAttribute('aria-pressed', reg.periodo === k);
+                b.onclick = () => { reg.periodo = k; reg.quante = 10; disegnaRegistrazioni(); };
+                scelta.appendChild(b);
+            });
+            box.append(scelta, crea('p', 'nota-periodo', p ? 'Dal ' + giornoScritto(p.dal) + ' al ' + giornoScritto(r.quando) + ': + ' + numero(p.nuove) + ' registrazioni su ' + numero(p.basi) + ' basi.'
+                : 'Ancora pochi conteggi per questo periodo: si riempie da solo nei prossimi giorni.'));
+            if (!p) return;
+            VOCI_REG.forEach(([k, nome, quanti, scritta]) => {
+                const voce = crea('div', 'voce'), testa = crea('button', 'voce-cima', nome), si = reg.voce === k;
+                testa.setAttribute('aria-expanded', si);
+                testa.onclick = () => { reg.voce = si ? null : k; reg.quante = 10; disegnaRegistrazioni(); };
+                voce.appendChild(testa);
+                if (si) {
+                    const corpo = crea('div', 'voce-corpo');
+                    p[k].slice(0, reg.quante).forEach((dati, i) => {
+                        const [sopra, sotto, nuove] = scritta(dati), riga = crea('div', 'cresciuta'), testi = crea('span', '', sopra);
+                        if (sotto) testi.appendChild(crea('small', '', sotto));
+                        riga.append(crea('i', '', i + 1), testi, crea('b', '', '+ ' + numero(nuove)));
+                        corpo.appendChild(riga);
+                    });
+                    if (!p[k].length) corpo.appendChild(crea('p', '', 'Nessuna registrazione nuova.'));
+                    if (reg.quante < p[k].length) {
+                        const altre = crea('button', 'altre', k === 'brani' ? 'Mostra altre' : 'Mostra altri');
+                        altre.onclick = () => { reg.quante += 10; disegnaRegistrazioni(); };
+                        corpo.appendChild(altre);
+                    } else if (p[quanti] > p[k].length) corpo.appendChild(crea('p', '', (k === 'brani' ? 'Queste sono le prime ' : 'Questi sono i primi ') + p[k].length + ' su ' + numero(p[quanti]) + '.'));
+                    voce.appendChild(corpo);
+                }
+                box.appendChild(voce);
+            });
+        }
         async function caricaCopie() {
             try {
                 copie = await foglio({ azione: 'resoconto' });
                 memoria.scrivi('copie', copie);
             } catch (e) { if (!chiave) return; }
             disegnaCopie();
+            disegnaRegistrazioni();
         }
 
         // ---------- Azioni ----------
@@ -850,6 +922,7 @@
             richieste = [];
             copie = null;
             copieAperte = false;
+            reg.aperte = false;
             el('pannello').hidden = true;
             el('barra').hidden = true;
             el('porta').hidden = false;
@@ -861,6 +934,7 @@
             aggiorna();
             disegna();
             disegnaCopie();
+            disegnaRegistrazioni();
             preparaNumerino();
         }
         el('porta').onsubmit = async e => {
