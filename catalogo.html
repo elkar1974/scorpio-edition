@@ -717,6 +717,7 @@
 
         function gestisciInputRicerca() {
             clearTimeout(typingTimer);
+            dimenticaVuota();
             const input = document.getElementById('cerca');
             const btnClear = document.getElementById('clearSearchBtn');
             btnClear.style.display = input.value.length > 0 ? 'flex' : 'none';
@@ -818,6 +819,7 @@
         }
 
         function renderTracks(query = "") {
+            dimenticaVuota();
             const list = document.getElementById('trackList');
             const countContainer = document.getElementById('trackCount');
             const today = new Date();
@@ -942,7 +944,7 @@
         const INDIRIZZO_RICHIESTE = 'https://script.google.com/macros/s/AKfycbzwlPLgjXdJuuWqEY22ukf8MhQjFGWPneJZqStG3XGp33UCwvSioF1fGaFw7PWXd_9JQQ/exec';
         const linguaSito = new URLSearchParams(window.location.search).get('lang') || 'it';
         const testiRic = () => (traduzioni[linguaSito] || traduzioni.it).ric;
-        const VERSIONE = 'v100';
+        const VERSIONE = 'v101';
         const elemento = id => document.getElementById(id);
         const sicuro = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const soloKaraoke = () => basi.filter(b => b.categoria === 'KARAOKE');
@@ -1037,12 +1039,39 @@
             return riga;
         }
 
+        // ---- Ricerche a vuoto: al Foglio vanno solo le parole cercate, mai chi le ha cercate ----
+        // Parte 4 secondi dopo l'ultima lettera, o quando si lascia la pagina. Se la persona corregge o sceglie "Forse cercavi" non parte.
+        // Lo stesso telefono conta una volta al giorno per la stessa ricerca.
+        let vuota = null, timerVuota = null;
+        function dimenticaVuota() { clearTimeout(timerVuota); vuota = null; }
+        function preparaVuota(testo, pulito, forse) {
+            const chiave = pulito.trim().split(' ').sort().join(' ');
+            if (!basi.length || chiave.replace(/ /g, '').length < 3 || testo.length > 100 || /@|https?:|www\.|\d{6}/i.test(testo)) return;
+            vuota = { testo, chiave, forse };
+            timerVuota = setTimeout(mandaVuota, 4000);
+        }
+        function mandaVuota() {
+            if (!vuota) return;
+            const { testo, chiave, forse } = vuota, oggi = new Date().toDateString();
+            dimenticaVuota();
+            try {
+                let gia = JSON.parse(localStorage.getItem('scorpio_vuote') || 'null');
+                if (!gia || gia.giorno !== oggi) gia = { giorno: oggi, chiavi: [] };
+                if (gia.chiavi.includes(chiave)) return;
+                gia.chiavi.push(chiave);
+                localStorage.setItem('scorpio_vuote', JSON.stringify(gia));
+            } catch (e) {}
+            segna('vuota', [testo, forse]);
+        }
+        document.addEventListener('visibilitychange', () => { if (document.hidden) mandaVuota(); });
+
         // ---- Catalogo: che cosa mostrare quando non ci sono brani ----
         function mostraRiquadroVuoto(list, query, queryPulita) {
             const t = testiRic();
             const riquadro = document.createElement('div');
             riquadro.className = 'riquadro-vuoto';
             const filtroAttivo = isNewsFilterActive || isFavFilterActive;
+            let nonTrovata = false;
             if (!queryPulita) {
                 riquadro.innerHTML = `<p style="margin:0;">${sicuro(isFavFilterActive ? t.no_pref : t.no_news)}</p>`;
             } else if (filtroAttivo && cercaBrani(soloKaraoke(), queryPulita).length) {
@@ -1052,10 +1081,12 @@
                 riquadro.innerHTML = `<div class="frase"><b>“${sicuro(query.trim())}”</b>${sicuro(t.manca)}</div><p>${sicuro(t.manca2)}</p>
                     <button type="button" class="btn-grande">👉 ${sicuro(t.tocca)}</button><p>${sicuro(t.gratis)}</p>`;
                 riquadro.querySelector('button').onclick = () => apriRichiesta(query);
+                nonTrovata = true;
             }
             list.innerHTML = '';
             list.appendChild(riquadro);
             const forse = queryPulita && !filtroAttivo ? forseCercavi(queryPulita) : '';
+            if (nonTrovata) preparaVuota(query.trim(), queryPulita, forse);
             if (forse) {
                 const riga = document.createElement('div');
                 riga.className = 'riga-forse';

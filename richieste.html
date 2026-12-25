@@ -54,6 +54,10 @@
         .sicuro button.si { background: #c93b3b; border-color: #c93b3b; }
         .controllo { background: #1b1b21; border: 1px solid #44444f; border-radius: 16px; padding: 13px 16px; margin-bottom: 14px; color: #b5b5bf; font-size: 15px; }
         .controllo.bene { background: #10261a; border-color: #35c46a; }
+        .controllo .riga-bene { position: relative; min-height: 0; margin: 0; padding: 0 26px 0 0; border: none; border-radius: 0; text-align: left; color: #dcdce2; font-weight: 400; }
+        .controllo .riga-bene::after { content: '\25BC'; position: absolute; right: 0; top: 50%; transform: translateY(-50%); color: #7fe3a4; font-size: 14px; }
+        .controllo .riga-bene[aria-expanded=true]::after { content: '\25B2'; }
+        .controllo .riga-bene + small { margin-top: 6px; }
         .controllo.male { background: #3a1717; border-color: #a14444; }
         .controllo strong { display: block; font-size: 18px; }
         .controllo.bene strong { color: #7fe3a4; }
@@ -78,6 +82,15 @@
         .copie.reg .copie-cima small.fermo { color: #ffd9a0; }
         .copie.reg .copie-cima::after, .copie.reg .voce-cima::after { color: #d9b3ff; }
         .periodo button.punto::after { content: '\25CF'; color: #5fe08f; margin-left: 5px; font-size: 12px; }
+        .copie.manca { background: #21160f; border-color: #7a4a24; }
+        .copie.manca .copie-cima strong, .copie.manca .copie-cima::after { color: #ffab6b; }
+        .copie.manca .altre { border-color: #7a4a24; color: #ffab6b; width: calc(100% - 32px); margin: 12px 16px 16px; }
+        .cercata { border-top: 1px solid #4a2f1a; }
+        .cercata > button { display: block; width: 100%; padding: 12px 16px; background: none; border: none; text-align: left; font-size: 17px; overflow-wrap: anywhere; }
+        .cercata small { display: block; color: #b5b5bf; font-size: 14px; margin-top: 3px; }
+        .cercata .dentro { padding: 0 16px 14px; font-size: 15px; color: #dcdce2; }
+        .cercata .dentro p { margin: 0 0 8px; color: #b5b5bf; }
+        .cercata .dentro div { padding: 7px 0; border-top: 1px solid #4a2f1a; overflow-wrap: anywhere; }
         .copie.cresce { background: #1d1a10; border-color: #6b5a1c; }
         .copie.cresce .copie-cima strong { color: #ffd21f; }
         .copie.cresce .copie-cima::after, .copie.cresce .voce-cima::after { color: #ffd21f; }
@@ -94,7 +107,7 @@
         .giorni th { color: #b5b5bf; font-size: 13px; font-weight: 400; text-align: right; padding: 0 0 6px; }
         .giorni td { text-align: right; padding: 9px 0; border-top: 1px solid #4a3f17; }
         .giorni th:first-child, .giorni td:first-child { text-align: left; }
-        .copie:not(.reg):not(.cresce) .altre { border-color: #3b4a63; color: #6ea8ff; }
+        .copie:not(.reg):not(.cresce):not(.manca) .altre { border-color: #3b4a63; color: #6ea8ff; }
         .copie .copie-cima .novita { display: block; color: #5fe08f; font-size: 15px; font-weight: 700; margin-top: 4px; }
         .copie-cima .novita::before { content: '\25CF'; margin-right: 6px; }
         .nuova { display: inline-block; font-style: normal; margin-left: 8px; padding: 1px 8px; border-radius: 10px; background: #35c46a; color: #04210f; font-size: 12px; font-weight: 800; vertical-align: 2px; }
@@ -173,6 +186,7 @@
         <section class="copie" id="copie" hidden></section>
         <section class="copie reg" id="registrazioni" hidden></section>
         <section class="copie cresce" id="crescita" hidden></section>
+        <section class="copie manca" id="cercate" hidden></section>
         <div id="elenco"></div>
         <div class="numerino" id="numerino" hidden><span id="numerinoTesto"></span><button type="button" id="numerinoAttiva">Attiva</button></div>
     </main>
@@ -181,7 +195,7 @@
 
     <script>
         const INDIRIZZO = 'https://script.google.com/macros/s/AKfycbzwlPLgjXdJuuWqEY22ukf8MhQjFGWPneJZqStG3XGp33UCwvSioF1fGaFw7PWXd_9JQQ/exec';
-        const VERSIONE = 'v100';
+        const VERSIONE = 'v101';
         const SECONDI_ANNULLA = 8;
         const el = id => document.getElementById(id);
         const crea = (tag, classe, testo) => {
@@ -338,7 +352,7 @@
         }
 
         const daVedere = esito => esito.problemi.filter(p => !p.vista);
-        let controllando = false, tuttiIProblemi = false;
+        let controllando = false, tuttiIProblemi = false, controlloAperto = false;
         async function controllaDatabase() {
             if (controllando || !online) return;
             if (online.rotto) { disegnaControllo(null, 'rotto'); return; }
@@ -398,7 +412,15 @@
                 vuote && (vuote === 1 ? '1 base ha un dato vuoto' : n(vuote) + ' basi hanno un dato vuoto')
             ].filter(Boolean).join(', ');
             box.className = 'controllo ' + (male ? 'male' : 'bene');
-            box.appendChild(crea('strong', '', male ? '⚠️ ' + allarmi[0].toUpperCase() + allarmi.slice(1) : '✅ Database a posto'));
+            if (male) box.appendChild(crea('strong', '', '⚠️ ' + allarmi[0].toUpperCase() + allarmi.slice(1)));
+            else {
+                const riga = crea('button', 'riga-bene');
+                riga.append(crea('strong', '', '✅ Database a posto'), n(esito.totale) + ' basi' + (esito.aggiunte ? ' · + ' + n(esito.aggiunte) + ' con l\'ultimo caricamento' : ''));
+                riga.setAttribute('aria-expanded', controlloAperto);
+                riga.onclick = () => { controlloAperto = !controlloAperto; disegnaControllo(esito); };
+                box.appendChild(riga);
+                if (!controlloAperto) return;
+            }
             box.appendChild(crea('small', '', 'Caricato ' + new Date(esito.quando).toLocaleString('it-IT', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })));
             rigo('Basi di prima', n(esito.prima));
             rigo('Aggiunte', esito.aggiunte ? '+ ' + n(esito.aggiunte) : '0');
@@ -435,8 +457,8 @@
         const visibili = () => richieste.filter(r => !inUscita.has(r.codice));
         function mostraStato() {
             const n = visibili().length;
-            const catalogo = basi ? basi.length.toLocaleString('it-IT') + ' basi nel catalogo' : erroreCatalogo ? 'catalogo non caricato' : 'carico il catalogo...';
-            el('stato').textContent = `${n} da fare · ${catalogo} · ${VERSIONE}`;
+            const catalogo = basi ? '' : (erroreCatalogo ? 'catalogo non caricato' : 'carico il catalogo...') + ' · ';
+            el('stato').textContent = `${n} da fare · ${catalogo}${VERSIONE}`;
             aggiornaNumerino(n);
             el('aggiorna').textContent = aggiornando ? 'Aggiorno...' : 'Aggiorna';
         }
@@ -636,11 +658,6 @@
             });
             return box;
         }
-        // Mezzogiorno, cosi' il cambio dell'ora non sposta il giorno
-        const giorno = ms => {
-            const d = new Date(Number(ms) + 12 * 3600 * 1000);
-            return d.toDateString() === new Date().toDateString() ? 'oggi' : d.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric' });
-        };
         const PUNTI = { icona: 'Icona StarMaker', richiesta: 'Dopo la richiesta', arrivata: 'Canzone arrivata' };
         // ---- Andamento: ultimi 30 giorni contro i 30 prima. Fino al 10% in piu' o in meno e' stabile ----
         const percento = (ora, prima) => prima ? Math.round((ora - prima) / prima * 100) : null;
@@ -655,11 +672,6 @@
             if (t === 'giu') return { segno: '🔴 ' + quanto, classe: t, titolo: 'In calo: ' + quanto, consiglio: 'Un mese solo dice poco. Se resta rosso per due o tre mesi, conviene far girare di più il messaggio nelle room.' };
             return { segno: '🟡 ' + quanto, classe: t, titolo: 'Stabile: ' + quanto, consiglio: 'Più o meno come il mese prima: niente di cui preoccuparsi.' };
         }
-        const nomeMese = ms => {
-            const d = new Date(Number(ms) + 12 * 3600 * 1000), oggi = new Date(), dal = new Date(copie.dal);
-            const stesso = x => x.getMonth() === d.getMonth() && x.getFullYear() === d.getFullYear();
-            return d.toLocaleDateString('it-IT', { month: 'long' }) + (stesso(oggi) ? ' (in corso)' : stesso(dal) && dal.getDate() > 1 ? ' (dal giorno ' + dal.getDate() + ')' : '');
-        };
         // Oggi e ieri si vedono tutti, 10 alla volta; negli altri periodi i primi 10
         function elencoCopie(per) {
             const tutti = classifica(copie[periodo], per), box = barre(tutti.slice(0, copieQuante), k => k);
@@ -671,19 +683,6 @@
             return box;
         }
         const VOCI = [
-            ['andamento', () => 'Andamento  ' + giudizio().segno, () => {
-                const box = document.createDocumentFragment(), g = giudizio(), a = copie.andamento;
-                if (!a) return box;
-                box.append(crea('div', 'esito ' + g.classe, g.titolo), crea('p', '', 'Ultimi 30 giorni, confrontati con i 30 giorni prima:'));
-                [['Visite', a.visite], ['Copie', a.copie]].forEach(([nome, [ora, prima]]) => {
-                    const riga = crea('div', 'confronto'), testi = crea('span'), d = ora - prima, p = percento(ora, prima);
-                    testi.append(crea('b', '', nome + ': ' + numero(ora)), crea('small', '', 'prima ' + numero(prima) + (d ? ', cioè ' + numero(Math.abs(d)) + (d > 0 ? ' in più' : ' in meno') : ', uguale')));
-                    riga.append(testi, crea('strong', p === null ? '' : tono(p), p === null ? '' : conSegno(p)));
-                    box.appendChild(riga);
-                });
-                box.append(crea('p', 'consiglio', g.consiglio), crea('p', '', 'Visite mese per mese:'), barre(a.mesi, nomeMese));
-                return box;
-            }],
             ['basi', 'Le più copiate', () => elencoCopie('canzone')],
             ['artisti', 'Artisti più copiati', () => elencoCopie('artista')],
             ['ultime', 'Ultime copie', () => {
@@ -700,11 +699,6 @@
             }],
             ['terminali', 'Da che terminale', () => barre(copie[periodo].terminali, k => k)],
             ['paesi', 'Da quale Paese', () => barre(copie[periodo].paesi, nomePaese)],
-            ['visite', 'Visite', () => {
-                const box = document.createDocumentFragment();
-                box.append(treNumeri(copie.visite), barre(copie.visite.giorni, giorno));
-                return box;
-            }],
             ['messaggi', 'Messaggi condivisi', () => {
                 const box = document.createDocumentFragment();
                 box.append(treNumeri(copie.messaggi), crea('p', '', 'Da quale punto'), barre(copie.messaggi.punti, k => PUNTI[k] || k));
@@ -743,7 +737,7 @@
             });
             box.appendChild(scelta);
             VOCI.forEach(([k, nome, contenuto]) => {
-                const voce = crea('div', 'voce'), testa = crea('button', 'voce-cima', typeof nome === 'function' ? nome() : nome), si = voceAperta === k;
+                const voce = crea('div', 'voce'), testa = crea('button', 'voce-cima', nome), si = voceAperta === k;
                 testa.setAttribute('aria-expanded', si);
                 testa.onclick = () => { voceAperta = si ? null : k; copieQuante = 10; disegnaCopie(); };
                 voce.appendChild(testa);
@@ -834,18 +828,35 @@
                 return { ...m, sotto, meta: sotto + passo, fatto: (m.n - sotto) / passo };
             });
         }
+        // Righe: [momento, copie, visite, registrazioni] dal Foglio, dalla piu' recente. Le basi vengono dalle date del database
+        function tabella(righe, lettere, nome) {
+            const t = crea('table', 'giorni'), testa = crea('tr'), basiDi = new Map();
+            basi.forEach(b => { const k = b.data.slice(0, lettere); basiDi.set(k, (basiDi.get(k) || 0) + 1); });
+            ['', 'Basi', 'Copie', 'Visite', 'Registr.'].forEach(x => testa.append(crea('th', '', x)));
+            t.append(testa);
+            righe.forEach(([ms, c, v, reg]) => {
+                const riga = crea('tr'), d = new Date(Number(ms) + 12 * 3600 * 1000); // mezzogiorno: il cambio dell'ora non sposta il giorno
+                [nome(d), ...[basiDi.get(dataBase(d).slice(0, lettere)) || 0, c, v, reg].map(x => x === null || x === undefined ? '–' : x ? '+' + numero(x) : '0')].forEach(x => riga.append(crea('td', '', x)));
+                t.append(riga);
+            });
+            return t;
+        }
         const VOCI_CRESCE = [
-            ['giorni', 'Giorno per giorno', () => copie.giorni, () => {
-                const box = document.createDocumentFragment(), t = crea('table', 'giorni'), testa = crea('tr'), basiDi = new Map();
-                basi.forEach(b => basiDi.set(b.data, (basiDi.get(b.data) || 0) + 1));
-                ['', 'Basi', 'Copie', 'Visite', 'Registr.'].forEach(x => testa.append(crea('th', '', x)));
-                t.append(testa);
-                copie.giorni.slice(0, cresce.quanti).forEach(([ms, c, v, reg]) => {
-                    const riga = crea('tr'), d = new Date(Number(ms) + 12 * 3600 * 1000), oggi = d.toDateString() === new Date().toDateString();
-                    [oggi ? 'oggi' : d.toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric' }), ...[basiDi.get(dataBase(d)) || 0, c, v, reg].map(x => x === null || x === undefined ? '–' : x ? '+' + numero(x) : '0')].forEach(x => riga.append(crea('td', '', x)));
-                    t.append(riga);
+            ['andamento', () => 'Andamento  ' + giudizio().segno, () => copie.andamento, () => {
+                const box = document.createDocumentFragment(), g = giudizio(), a = copie.andamento;
+                box.append(crea('div', 'esito ' + g.classe, g.titolo), crea('p', '', 'Ultimi 30 giorni, confrontati con i 30 giorni prima:'));
+                [['Visite', a.visite], ['Copie', a.copie]].forEach(([nome, [ora, prima]]) => {
+                    const riga = crea('div', 'confronto'), testi = crea('span'), d = ora - prima, p = percento(ora, prima);
+                    testi.append(crea('b', '', nome + ': ' + numero(ora)), crea('small', '', 'prima ' + numero(prima) + (d ? ', cioè ' + numero(Math.abs(d)) + (d > 0 ? ' in più' : ' in meno') : ', uguale')));
+                    riga.append(testi, crea('strong', p === null ? '' : tono(p), p === null ? '' : conSegno(p)));
+                    box.appendChild(riga);
                 });
-                box.append(t);
+                box.append(crea('p', 'consiglio', g.consiglio));
+                return box;
+            }],
+            ['giorni', () => 'Giorno per giorno', () => copie.giorni, () => {
+                const box = document.createDocumentFragment();
+                box.append(tabella(copie.giorni.slice(0, cresce.quanti), 10, d => d.toDateString() === new Date().toDateString() ? 'oggi' : d.toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric' })));
                 if (copie.giorni.length > cresce.quanti) {
                     const altri = crea('button', 'altre', 'Mostra altri');
                     altri.onclick = () => { cresce.quanti += 7; disegnaCrescita(); };
@@ -854,10 +865,10 @@
                 box.append(crea('p', '', 'Le registrazioni vanno dalle 20 alle 20. Se una sera il PC è spento, finiscono nel conteggio dopo.'));
                 return box;
             }],
-            ['mesi', 'Basi aggiunte mese per mese', () => basi, () => {
-                const mesi = new Map();
-                basi.forEach(b => mesi.set(b.data.slice(0, 7), (mesi.get(b.data.slice(0, 7)) || 0) + 1));
-                return barre([...mesi].sort((a, b) => a[0] < b[0] ? 1 : -1).slice(0, 6), k => new Date(k + '-15T12:00').toLocaleDateString('it-IT', { month: 'long' }) + (k === dataBase(new Date()).slice(0, 7) ? ' (in corso)' : ''));
+            ['mesi', () => 'Mese per mese', () => copie.mesi, () => {
+                const box = document.createDocumentFragment(), ora = new Date();
+                box.append(tabella(copie.mesi, 7, d => d.toLocaleDateString('it-IT', { month: 'long' })), crea('p', '', ora.toLocaleDateString('it-IT', { month: 'long' }).replace(/^./, x => x.toUpperCase()) + ' è ancora in corso. Le registrazioni si contano dal 24 dicembre 2026.'));
+                return box;
             }]
         ];
         function disegnaCrescita() {
@@ -889,12 +900,99 @@
             });
             VOCI_CRESCE.forEach(([k, nome, serve, contenuto]) => {
                 if (!serve()) return;
-                const voce = crea('div', 'voce'), testa = crea('button', 'voce-cima', nome), si = cresce.voce === k;
+                const voce = crea('div', 'voce'), testa = crea('button', 'voce-cima', nome()), si = cresce.voce === k;
                 testa.setAttribute('aria-expanded', si);
                 testa.onclick = () => { cresce.voce = si ? null : k; cresce.quanti = 7; disegnaCrescita(); };
                 voce.append(testa);
                 if (si) { const corpo = crea('div', 'voce-corpo'); corpo.append(contenuto()); voce.append(corpo); }
                 box.append(voce);
+            });
+        }
+        // ---------- Cercate e non trovate: le parole scritte sul sito quando la base non c'era ----------
+        const vuote = { aperte: false, riga: null, quante: 10, tolte: new Set(), daQuando: 0 };
+        // Stessa regola della ricerca del sito: se ora la troverebbe, la base e' arrivata e la riga sparisce
+        function sitoLaTrova(frase) {
+            const parole = pulisci(frase).split(' ').filter(Boolean), intera = parole.join(' '), ultima = parole.length - 1;
+            return basi.some(b => b.ricerca.includes(intera) || (ultima > 0 && parole.every((p, i) => (b.ricerca + ' ').includes(' ' + p + (i === ultima ? '' : ' ')))));
+        }
+        // Se la stessa canzone e' gia' tra le richieste da fare, si vede solo li'
+        function giaRichiesta(frase) {
+            const parole = pulisci(frase).split(' ').filter(Boolean);
+            return richieste.some(r => {
+                const titolo = chiaveTesto(r.titolo).split(' ').filter(Boolean), tutte = titolo.concat(chiaveTesto(r.artista).split(' '));
+                return titolo.length && titolo.every(p => parole.includes(p)) && parole.every(p => tutte.includes(p));
+            });
+        }
+        let vuoteViste = { chi: null };
+        function cercateDaVedere() {
+            // Il confronto con tutto il catalogo si rifa' solo quando cambia qualcosa
+            if (vuoteViste.chi !== copie.cercate || vuoteViste.basi !== basi || vuoteViste.richieste !== richieste)
+                vuoteViste = { chi: copie.cercate, basi, richieste, lista: copie.cercate.filter(c => !sitoLaTrova(c.testo) && !giaRichiesta(c.testo)) };
+            return vuoteViste.lista.filter(c => !vuote.tolte.has(c.chiave));
+        }
+        const quandoEsteso = ms => { const x = quando(ms); return x.length > 5 ? 'il ' + x.replace(/ (?=\d\d:)/, ' alle ') : 'oggi alle ' + x; };
+        function disegnaCercate() {
+            const box = el('cercate');
+            box.hidden = !copie || !copie.cercate || !basi;
+            box.innerHTML = '';
+            if (box.hidden) return;
+            const lista = cercateDaVedere();
+            if (visto.cercate === undefined) segnaVisto({ cercate: 0 });
+            const nuove = lista.filter(c => c.quando > visto.cercate).length;
+            const cima = crea('button', 'copie-cima'), testo = crea('span');
+            if (lista.length) testo.append(crea('b', '', numero(lista.length)), lista.length === 1 ? ' ricerca senza base' : ' ricerche senza base');
+            else testo.append('Nessuna, per ora');
+            cima.append(crea('strong', '', 'Cercate e non trovate'), testo);
+            if (nuove && !vuote.aperte) cima.append(crea('span', 'novita', numero(nuove) + (nuove === 1 ? ' nuova' : ' nuove') + ' · l\'ultima ' + quandoEsteso(lista[0].quando)));
+            if (vuote.aperte && lista.length) segnaVisto({ cercate: Math.max(visto.cercate, lista[0].quando) });
+            cima.setAttribute('aria-expanded', vuote.aperte);
+            cima.onclick = () => {
+                vuote.aperte = !vuote.aperte; vuote.riga = null; vuote.quante = 10;
+                if (vuote.aperte) vuote.daQuando = visto.cercate;
+                disegnaCercate();
+            };
+            box.append(cima);
+            if (!vuote.aperte) return;
+            lista.slice(0, vuote.quante).forEach(c => {
+                const riga = crea('div', 'cercata'), testa = crea('button', '', c.testo), si = vuote.riga === c.chiave;
+                if (c.quando > vuote.daQuando) testa.append(etichetta());
+                testa.append(crea('small', '', (c.volte === 1 ? '1 volta · ' : numero(c.volte) + ' volte · l\'ultima ') + quandoEsteso(c.quando)));
+                if (c.forse) testa.append(crea('small', '', 'Forse voleva scrivere: ' + c.forse));
+                testa.setAttribute('aria-expanded', si);
+                testa.onclick = () => { vuote.riga = si ? null : c.chiave; disegnaCercate(); };
+                riga.append(testa);
+                if (si) {
+                    const dentro = crea('div', 'dentro'), basiSimili = cerca(c.forse || c.testo).slice(0, 5), via = crea('button', 'elimina', 'Non mi interessa');
+                    dentro.append(crea('p', '', basiSimili.length ? 'Basi simili che hai già:' : 'Non hai nessuna base simile: manca davvero.'));
+                    basiSimili.forEach(b => dentro.append(crea('div', '', b.titolo + ' – ' + b.artista)));
+                    via.onclick = () => scarta(c);
+                    dentro.append(via);
+                    riga.append(dentro);
+                }
+                box.append(riga);
+            });
+            if (lista.length > vuote.quante) {
+                const altre = crea('button', 'altre', 'Mostra altre');
+                altre.onclick = () => { vuote.quante += 10; disegnaCercate(); };
+                box.append(altre);
+            }
+        }
+        function scarta(c) {
+            avvisa('');
+            vuote.tolte.add(c.chiave);
+            vuote.riga = null;
+            disegnaCercate();
+            const rimettila = () => { vuote.tolte.delete(c.chiave); disegnaCercate(); };
+            const salvataggio = foglio({ azione: 'scarta', cercata: c.chiave });
+            mostraBarra('Tolta: ' + c.testo, async () => {
+                try { await salvataggio; await foglio({ azione: 'scarta', cercata: c.chiave, rimetti: true }); } catch (e) {}
+                rimettila();
+            });
+            salvataggio.catch(e => {
+                el('barra').hidden = true;
+                rimettila();
+                avvisa('"' + c.testo + '" non è stata tolta. ' + spiega(e));
+                window.scrollTo(0, 0);
             });
         }
         async function caricaCopie() {
@@ -905,6 +1003,7 @@
             disegnaCopie();
             disegnaRegistrazioni();
             disegnaCrescita();
+            disegnaCercate();
         }
 
         // ---------- Azioni ----------
@@ -978,6 +1077,7 @@
                 controllaDatabase();
                 if (copieAperte) disegnaCopie();
                 disegnaCrescita();
+                disegnaCercate();
                 const t = document.querySelector('.tendina');
                 // Non disturbare se ha già scelto una base
                 if (t && !t.querySelector('.scelta')) t.ricalcola();
@@ -998,6 +1098,7 @@
                 if (cambiata && !aperta) disegna();
                 else if (cambiata) aggiungiSenzaChiudere();
                 else if (!richieste.length) disegna();
+                if (cambiata) disegnaCercate();
             } catch (e) {
                 if (chiave) avvisa(spiega(e) + (richieste.length ? ' Vedi l\'ultima lista ricordata.' : ''));
             }
@@ -1076,6 +1177,7 @@
             copieAperte = false;
             reg.aperte = false;
             cresce.aperta = false;
+            vuote.aperte = false;
             el('pannello').hidden = true;
             el('barra').hidden = true;
             el('porta').hidden = false;
@@ -1089,6 +1191,7 @@
             disegnaCopie();
             disegnaRegistrazioni();
             disegnaCrescita();
+            disegnaCercate();
             preparaNumerino();
         }
         el('porta').onsubmit = async e => {
