@@ -77,6 +77,27 @@
         .copie.reg .copie-cima small { display: block; color: #b5b5bf; font-size: 14px; margin-top: 2px; }
         .copie.reg .copie-cima small.fermo { color: #ffd9a0; }
         .copie.reg .copie-cima::after, .copie.reg .voce-cima::after { color: #d9b3ff; }
+        .periodo button.punto::after { content: '\25CF'; color: #5fe08f; margin-left: 5px; font-size: 12px; }
+        .copie.cresce { background: #1d1a10; border-color: #6b5a1c; }
+        .copie.cresce .copie-cima strong { color: #ffd21f; }
+        .copie.cresce .copie-cima::after, .copie.cresce .voce-cima::after { color: #ffd21f; }
+        .copie.cresce .voce { border-color: #4a3f17; }
+        .copie.cresce .altre { border-color: #6b5a1c; color: #ffd21f; }
+        .meta { padding: 4px 16px 14px; font-size: 16px; }
+        .meta div { display: flex; justify-content: space-between; gap: 12px; }
+        .meta b { font-size: 18px; }
+        .meta i { display: block; height: 8px; border-radius: 4px; background: #3a3212; margin: 6px 0 5px; overflow: hidden; }
+        .meta i::before { content: ''; display: block; width: var(--fatto); height: 100%; border-radius: 4px; background: #ffd21f; }
+        .meta small { color: #c4c4cc; font-size: 14px; }
+        .meta small:first-child { color: #5fe08f; font-weight: 700; }
+        .giorni { width: 100%; border-collapse: collapse; font-size: 15px; }
+        .giorni th { color: #b5b5bf; font-size: 13px; font-weight: 400; text-align: right; padding: 0 0 6px; }
+        .giorni td { text-align: right; padding: 9px 0; border-top: 1px solid #4a3f17; }
+        .giorni th:first-child, .giorni td:first-child { text-align: left; }
+        .copie:not(.reg):not(.cresce) .altre { border-color: #3b4a63; color: #6ea8ff; }
+        .copie .copie-cima .novita { display: block; color: #5fe08f; font-size: 15px; font-weight: 700; margin-top: 4px; }
+        .copie-cima .novita::before { content: '\25CF'; margin-right: 6px; }
+        .nuova { display: inline-block; font-style: normal; margin-left: 8px; padding: 1px 8px; border-radius: 10px; background: #35c46a; color: #04210f; font-size: 12px; font-weight: 800; vertical-align: 2px; }
         .copie.reg .periodo button { border-color: #6b4a86; }
         .copie.reg .periodo button[aria-pressed=true] { background: #3a2450; border-color: #d9b3ff; }
         .copie.reg .voce { border-top-color: #3d2b4d; }
@@ -88,8 +109,8 @@
         .cresciuta small { display: block; color: #b5b5bf; font-size: 14px; margin-top: 2px; }
         .cresciuta b { flex: none; }
         .altre { display: block; width: 100%; min-height: 46px; margin-top: 8px; background: none; border: 1px solid #6b4a86; border-radius: 12px; color: #d9b3ff; font-size: 16px; font-weight: 700; }
-        .periodo { display: flex; gap: 8px; padding: 2px 16px 14px; }
-        .periodo button { flex: 1; min-height: 44px; border-radius: 10px; border: 1px solid #3b4a63; background: none; font-size: 15px; color: #dcdce2; }
+        .periodo { display: flex; gap: 6px; padding: 2px 16px 14px; }
+        .periodo button { flex: 1 1 auto; padding: 1px 4px; white-space: nowrap; min-height: 44px; border-radius: 10px; border: 1px solid #3b4a63; background: none; font-size: 15px; color: #dcdce2; }
         .periodo button[aria-pressed=true] { background: #22304a; border-color: #6ea8ff; color: #fff; font-weight: 700; }
         .voce { border-top: 1px solid #2a3342; }
         .voce-cima { position: relative; display: block; width: 100%; min-height: 54px; padding: 8px 44px 8px 16px; background: none; border: none; text-align: left; color: #ffd21f; font-weight: 700; }
@@ -151,6 +172,7 @@
         <section class="controllo" id="controllo" hidden></section>
         <section class="copie" id="copie" hidden></section>
         <section class="copie reg" id="registrazioni" hidden></section>
+        <section class="copie cresce" id="crescita" hidden></section>
         <div id="elenco"></div>
         <div class="numerino" id="numerino" hidden><span id="numerinoTesto"></span><button type="button" id="numerinoAttiva">Attiva</button></div>
     </main>
@@ -159,7 +181,7 @@
 
     <script>
         const INDIRIZZO = 'https://script.google.com/macros/s/AKfycbzwlPLgjXdJuuWqEY22ukf8MhQjFGWPneJZqStG3XGp33UCwvSioF1fGaFw7PWXd_9JQQ/exec';
-        const VERSIONE = 'v99';
+        const VERSIONE = 'v100';
         const SECONDI_ANNULLA = 8;
         const el = id => document.getElementById(id);
         const crea = (tag, classe, testo) => {
@@ -259,7 +281,7 @@
                 online = { righe, byte };
                 basi = righe.filter(b => b.categoria === 'KARAOKE' && b.copiaTesto).map(b => ({
                     titolo: b.titolo, artista: b.artista, copiaTesto: b.copiaTesto,
-                    kTitolo: chiaveTesto(b.titolo), kArtista: chiaveTesto(b.artista),
+                    data: String(b.data || ''), kTitolo: chiaveTesto(b.titolo), kArtista: chiaveTesto(b.artista),
                     ricerca: ' ' + pulisci(b.titolo + ' ' + b.artista + ' ' + b.copiaTesto)
                 }));
                 erroreCatalogo = false;
@@ -405,6 +427,11 @@
         }
 
         // ---------- Schermata ----------
+        // ---- Novita': il telefono ricorda che cosa era gia' stato guardato. Una riga si spegne solo quando viene aperta ----
+        let visto = memoria.leggi('visto') || {};
+        let copieViste = 0;            // le copie arrivate dopo questo momento hanno l'etichetta NUOVA
+        const segnaVisto = dati => { Object.assign(visto, dati); memoria.scrivi('visto', visto); };
+        const etichetta = () => crea('em', 'nuova', 'NUOVA');
         const visibili = () => richieste.filter(r => !inUscita.has(r.codice));
         function mostraStato() {
             const n = visibili().length;
@@ -433,6 +460,7 @@
             const box = crea('section', 'ric'), cima = crea('button', 'cima'), nomi = crea('span');
             box.dataset.codice = r.codice;
             nomi.append(crea('span', 'tit', r.titolo), crea('span', 'art', r.artista));
+            if (visto.richieste && !visto.richieste.includes(r.codice)) nomi.firstChild.append(etichetta());
             cima.append(nomi, crea('span', 'volte', r.volte === 1 ? '1 volta' : r.volte + ' volte'));
             cima.setAttribute('aria-expanded', 'false');
             cima.onclick = () => apri(aperta === r.codice ? null : r.codice, true);
@@ -443,6 +471,10 @@
         // Una sola tendina aperta alla volta
         function apri(codice, scorri) {
             aperta = codice;
+            if (codice && visto.richieste && !visto.richieste.includes(codice)) {
+                segnaVisto({ richieste: [...visto.richieste, codice] });
+                document.querySelectorAll('.ric').forEach(x => { if (x.dataset.codice === codice) x.querySelector('.nuova').remove(); });
+            }
             document.querySelectorAll('.ric').forEach(box => {
                 const t = box.querySelector('.tendina');
                 if (t) t.remove();
@@ -523,7 +555,7 @@
 
         // ---------- Resoconto delle copie: solo da guardare ----------
         let copie = memoria.leggi('copie');
-        let copieAperte = false, voceAperta = null, periodo = 'settimana';
+        let copieAperte = false, voceAperta = null, periodo = '', copieQuante = 10;
         const nomePaese = c => {
             if (!c) return 'Non si sa';
             try { return new Intl.DisplayNames(['it'], { type: 'region' }).of(c) || c; } catch (e) { return c; }
@@ -566,15 +598,17 @@
         function classifica(dati, per) {
             if (!basi) return [];
             const gruppi = new Map();
-            dati.basi.forEach(([copiaTesto, n]) => {
+            dati.basi.forEach(([copiaTesto, n, ora]) => {
                 const b = cercaCanzone(copiaTesto);
                 if (!b) return;
                 const artista = primoArtista(b.artista), k = per === 'artista' ? chiaveTesto(artista) : b.kTitolo + '|' + chiaveTesto(artista);
                 if (per === 'artista' && !k) return;
-                if (!gruppi.has(k)) gruppi.set(k, { nome: per === 'artista' ? artista : senzaVersione(b.titolo) + (artista ? ' – ' + artista : ''), n: 0 });
-                gruppi.get(k).n += n;
+                if (!gruppi.has(k)) gruppi.set(k, { nome: per === 'artista' ? artista : senzaVersione(b.titolo) + (artista ? ' – ' + artista : ''), n: 0, ora: 0 });
+                const g = gruppi.get(k);
+                g.n += n;
+                g.ora = Math.max(g.ora, ora || 0);
             });
-            return [...gruppi.values()].sort((a, b) => b.n - a.n).slice(0, 10).map(g => [g.nome, g.n]);
+            return [...gruppi.values()].sort((a, b) => b.n - a.n).map(g => [g.nome, g.n, g.ora]);
         }
         function quando(ms) {
             const d = new Date(ms), ora = d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
@@ -582,9 +616,10 @@
         }
         function barre(righe, nome) {
             const box = document.createDocumentFragment(), max = Math.max(1, ...righe.map(x => x[1]));
-            righe.forEach(([k, n]) => {
+            righe.forEach(([k, n, ora]) => {
                 const b = crea('div', 'barra'), testa = crea('div'), linea = crea('i');
                 testa.append(crea('span', '', nome(k)), crea('b', '', numero(n)));
+                if (ora > copieViste) testa.firstChild.append(etichetta());
                 linea.style.width = (n / max * 100) + '%';
                 if (n) linea.style.minWidth = '6px';
                 b.append(testa, linea);
@@ -625,6 +660,16 @@
             const stesso = x => x.getMonth() === d.getMonth() && x.getFullYear() === d.getFullYear();
             return d.toLocaleDateString('it-IT', { month: 'long' }) + (stesso(oggi) ? ' (in corso)' : stesso(dal) && dal.getDate() > 1 ? ' (dal giorno ' + dal.getDate() + ')' : '');
         };
+        // Oggi e ieri si vedono tutti, 10 alla volta; negli altri periodi i primi 10
+        function elencoCopie(per) {
+            const tutti = classifica(copie[periodo], per), box = barre(tutti.slice(0, copieQuante), k => k);
+            if ((periodo === 'giorno' || periodo === 'ieri') && tutti.length > copieQuante) {
+                const altre = crea('button', 'altre', per === 'canzone' ? 'Mostra altre' : 'Mostra altri');
+                altre.onclick = () => { copieQuante += 10; disegnaCopie(); };
+                box.appendChild(altre);
+            }
+            return box;
+        }
         const VOCI = [
             ['andamento', () => 'Andamento  ' + giudizio().segno, () => {
                 const box = document.createDocumentFragment(), g = giudizio(), a = copie.andamento;
@@ -639,13 +684,15 @@
                 box.append(crea('p', 'consiglio', g.consiglio), crea('p', '', 'Visite mese per mese:'), barre(a.mesi, nomeMese));
                 return box;
             }],
-            ['basi', 'Le più copiate', () => barre(classifica(copie[periodo], 'canzone'), k => k)],
-            ['artisti', 'Artisti più copiati', () => barre(classifica(copie[periodo], 'artista'), k => k)],
+            ['basi', 'Le più copiate', () => elencoCopie('canzone')],
+            ['artisti', 'Artisti più copiati', () => elencoCopie('artista')],
             ['ultime', 'Ultime copie', () => {
                 const box = document.createDocumentFragment();
                 copie.ultime.forEach(u => {
                     const riga = crea('div', 'ultima'), testi = crea('span');
-                    testi.append(crea('b', '', nomeBase(u.base)), crea('small', '', u.dove + ' · ' + nomePaese(u.paese)));
+                    const nome = crea('b', '', nomeBase(u.base));
+                    if (u.quando > copieViste) nome.append(etichetta());
+                    testi.append(nome, crea('small', '', u.dove + ' · ' + nomePaese(u.paese)));
                     riga.append(crea('time', '', quando(u.quando)), testi);
                     box.appendChild(riga);
                 });
@@ -672,22 +719,33 @@
             const cima = crea('button', 'copie-cima'), numeri = crea('span');
             numeri.append(crea('b', '', numero(copie.oggi)), ' oggi · ', crea('b', '', numero(copie.sette)), ' in 7 giorni · ', crea('b', '', numero(copie.totali)), ' totali');
             cima.append(crea('strong', '', 'Copie'), numeri);
+            const ultima = copie.ultime && copie.ultime[0];
+            if (visto.copie === undefined) segnaVisto({ copie: copie.totali, copieQuando: Date.now() });
+            const arrivate = copie.totali - visto.copie;
+            if (arrivate > 0 && !copieAperte) cima.append(crea('span', 'novita', numero(arrivate) + (arrivate === 1 ? ' nuova' : ' nuove') + (ultima ? ' · l\'ultima ' + (new Date(ultima.quando).toDateString() === new Date().toDateString() ? 'alle ' : 'il ') + quando(ultima.quando) : '')));
             cima.setAttribute('aria-expanded', copieAperte);
-            cima.onclick = () => { copieAperte = !copieAperte; voceAperta = null; disegnaCopie(); };
+            cima.onclick = () => {
+                copieAperte = !copieAperte; voceAperta = null;
+                if (copieAperte) copieViste = visto.copieQuando;
+                disegnaCopie();
+            };
             box.appendChild(cima);
             if (!copieAperte) return;
+            if (!copie[periodo]) periodo = copie.giorno ? 'giorno' : 'settimana';
+            segnaVisto({ copie: copie.totali, copieQuando: ultima ? ultima.quando : visto.copieQuando });
             const scelta = crea('div', 'periodo');
-            [['settimana', '7 giorni'], ['mese', '30 giorni'], ['sempre', 'Tutto']].forEach(([k, nome]) => {
+            [...(copie.giorno ? [['giorno', 'Oggi']] : []), ...(copie.ieri ? [['ieri', 'Ieri']] : []), ['settimana', '7 giorni'], ['mese', '30 giorni'], ['sempre', 'Tutto']].forEach(([k, nome]) => {
                 const b = crea('button', '', nome);
                 b.setAttribute('aria-pressed', periodo === k);
-                b.onclick = () => { periodo = k; disegnaCopie(); };
+                if ((k === 'giorno' || k === 'ieri') && copie[k].basi.some(x => x[2] > copieViste)) b.classList.add('punto');
+                b.onclick = () => { periodo = k; copieQuante = 10; disegnaCopie(); };
                 scelta.appendChild(b);
             });
             box.appendChild(scelta);
             VOCI.forEach(([k, nome, contenuto]) => {
                 const voce = crea('div', 'voce'), testa = crea('button', 'voce-cima', typeof nome === 'function' ? nome() : nome), si = voceAperta === k;
                 testa.setAttribute('aria-expanded', si);
-                testa.onclick = () => { voceAperta = si ? null : k; disegnaCopie(); };
+                testa.onclick = () => { voceAperta = si ? null : k; copieQuante = 10; disegnaCopie(); };
                 voce.appendChild(testa);
                 if (si) {
                     const corpo = crea('div', 'voce-corpo'), dentro = contenuto();
@@ -698,8 +756,15 @@
             });
         }
         // ---------- Registrazioni: le conta il PC ogni sera, il Foglio tiene l'ultimo conteggio, qui si guarda e basta ----------
+        // Il conteggio e' uno al giorno, alle 20: si chiama Oggi o Ieri. Se copre piu' di un giorno e mezzo (PC spento) resta Ultimo
+        function nomeUltimo(r) {
+            const ieri = new Date(); ieri.setDate(ieri.getDate() - 1);
+            const fatto = new Date(r.quando).toDateString();
+            if (!r.ultimo || r.quando - r.ultimo.dal > 36 * 3600000) return 'Ultimo';
+            return fatto === new Date().toDateString() ? 'Oggi' : fatto === ieri.toDateString() ? 'Ieri' : 'Ultimo';
+        }
         const reg = { aperte: false, voce: null, periodo: 'ultimo', quante: 10 };
-        const PERIODI_REG = [['ultimo', 'Ultimo'], ['sette', '7 giorni'], ['trenta', '30 giorni']];
+        const PERIODI_REG = [['ultimo', nomeUltimo], ['sette', '7 giorni'], ['trenta', '30 giorni']];
         const VOCI_REG = [
             ['brani', 'Le più cresciute', 'basi', ([titolo, artista, nuove, totale]) => [titolo, artista + ' · ' + numero(totale) + ' in totale', nuove]],
             ['artisti', 'Artisti più cantati', 'quantiArtisti', ([artista, nuove]) => [artista, '', nuove]]
@@ -713,18 +778,21 @@
             const cima = crea('button', 'copie-cima'), numeri = crea('span'), fermoDa = Math.floor((Date.now() - r.quando) / 86400000);
             numeri.append(crea('b', '', '+ ' + numero(r.nuove)), ' nuove · ', crea('b', '', numero(r.totali)), ' totali');
             cima.append(crea('strong', '', 'Registrazioni'), numeri, crea('small', fermoDa >= 2 ? 'fermo' : '', 'Conteggio del ' + giornoScritto(r.quando, true) + (fermoDa >= 2 ? ' (' + fermoDa + ' giorni fa)' : '')));
+            if (visto.registrazioni === undefined) segnaVisto({ registrazioni: r.quando });
+            if (r.quando > visto.registrazioni && !reg.aperte) cima.append(crea('span', 'novita', 'Conteggio nuovo'));
+            if (reg.aperte) segnaVisto({ registrazioni: r.quando });
             cima.setAttribute('aria-expanded', reg.aperte);
             cima.onclick = () => { reg.aperte = !reg.aperte; reg.voce = null; reg.quante = 10; disegnaRegistrazioni(); };
             box.appendChild(cima);
             if (!reg.aperte) return;
             const scelta = crea('div', 'periodo'), p = r[reg.periodo];
             PERIODI_REG.forEach(([k, nome]) => {
-                const b = crea('button', '', nome);
+                const b = crea('button', '', typeof nome === 'function' ? nome(r) : nome);
                 b.setAttribute('aria-pressed', reg.periodo === k);
                 b.onclick = () => { reg.periodo = k; reg.quante = 10; disegnaRegistrazioni(); };
                 scelta.appendChild(b);
             });
-            box.append(scelta, crea('p', 'nota-periodo', p ? 'Dal ' + giornoScritto(p.dal) + ' al ' + giornoScritto(r.quando) + ': + ' + numero(p.nuove) + ' registrazioni su ' + numero(p.basi) + ' basi.'
+            box.append(scelta, crea('p', 'nota-periodo', p ? 'Dal ' + giornoScritto(p.dal, reg.periodo === 'ultimo') + ' al ' + giornoScritto(r.quando, reg.periodo === 'ultimo') + ': +' + numero(p.nuove) + ' registrazioni su ' + numero(p.basi) + ' basi.'
                 : 'Ancora pochi conteggi per questo periodo: si riempie da solo nei prossimi giorni.'));
             if (!p) return;
             VOCI_REG.forEach(([k, nome, quanti, scritta]) => {
@@ -751,6 +819,84 @@
                 box.appendChild(voce);
             });
         }
+        // ---------- Crescita: a che punto e' il progetto e quanto manca al prossimo numero tondo ----------
+        const cresce = { aperta: false, voce: null, quanti: 7 };
+        const passoTraguardo = n => n < 1000 ? 100 : n < 10000 ? 500 : 1000;
+        const dataBase = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        function misure() {
+            const r = copie && copie.registrazioni, da = new Date(), elenco = [];
+            da.setDate(da.getDate() - 6);
+            if (basi) elenco.push({ k: 'basi', nome: 'Basi', n: basi.length, nuove: basi.filter(b => b.data >= dataBase(da)).length, quando: 'in 7 giorni' });
+            if (r) elenco.push({ k: 'registrazioni', nome: 'Registrazioni', n: r.totali, nuove: r.sette ? r.sette.nuove : r.nuove, quando: r.sette ? 'in 7 giorni' : 'nell\'ultimo conteggio' });
+            if (copie) elenco.push({ k: 'copie', nome: 'Copie', n: copie.totali, nuove: copie.sette, quando: 'in 7 giorni' }, { k: 'visite', nome: 'Visite', n: copie.visite.totali, nuove: copie.visite.sette, quando: 'in 7 giorni' });
+            return elenco.map(m => {
+                const passo = passoTraguardo(m.n), sotto = Math.floor(m.n / passo) * passo;
+                return { ...m, sotto, meta: sotto + passo, fatto: (m.n - sotto) / passo };
+            });
+        }
+        const VOCI_CRESCE = [
+            ['giorni', 'Giorno per giorno', () => copie.giorni, () => {
+                const box = document.createDocumentFragment(), t = crea('table', 'giorni'), testa = crea('tr'), basiDi = new Map();
+                basi.forEach(b => basiDi.set(b.data, (basiDi.get(b.data) || 0) + 1));
+                ['', 'Basi', 'Copie', 'Visite', 'Registr.'].forEach(x => testa.append(crea('th', '', x)));
+                t.append(testa);
+                copie.giorni.slice(0, cresce.quanti).forEach(([ms, c, v, reg]) => {
+                    const riga = crea('tr'), d = new Date(Number(ms) + 12 * 3600 * 1000), oggi = d.toDateString() === new Date().toDateString();
+                    [oggi ? 'oggi' : d.toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric' }), ...[basiDi.get(dataBase(d)) || 0, c, v, reg].map(x => x === null || x === undefined ? '–' : x ? '+' + numero(x) : '0')].forEach(x => riga.append(crea('td', '', x)));
+                    t.append(riga);
+                });
+                box.append(t);
+                if (copie.giorni.length > cresce.quanti) {
+                    const altri = crea('button', 'altre', 'Mostra altri');
+                    altri.onclick = () => { cresce.quanti += 7; disegnaCrescita(); };
+                    box.append(altri);
+                }
+                box.append(crea('p', '', 'Le registrazioni vanno dalle 20 alle 20. Se una sera il PC è spento, finiscono nel conteggio dopo.'));
+                return box;
+            }],
+            ['mesi', 'Basi aggiunte mese per mese', () => basi, () => {
+                const mesi = new Map();
+                basi.forEach(b => mesi.set(b.data.slice(0, 7), (mesi.get(b.data.slice(0, 7)) || 0) + 1));
+                return barre([...mesi].sort((a, b) => a[0] < b[0] ? 1 : -1).slice(0, 6), k => new Date(k + '-15T12:00').toLocaleDateString('it-IT', { month: 'long' }) + (k === dataBase(new Date()).slice(0, 7) ? ' (in corso)' : ''));
+            }]
+        ];
+        function disegnaCrescita() {
+            const box = el('crescita'), m = misure();
+            box.hidden = !m.length || !basi || !copie;
+            box.innerHTML = '';
+            if (box.hidden) return;
+            const vicino = [...m].sort((a, b) => b.fatto - a.fatto)[0];
+            const cima = crea('button', 'copie-cima'), testo = crea('span');
+            testo.append(crea('b', '', numero(vicino.meta - vicino.n)), ' ' + vicino.nome.toLowerCase() + ' per arrivare a ' + numero(vicino.meta));
+            cima.append(crea('strong', '', 'Crescita'), testo);
+            // Un numero tondo superato resta in verde finche' la riga non viene aperta
+            const prima = visto.traguardi || {}, ora = Object.fromEntries(m.map(x => [x.k, x.sotto]));
+            const raggiunti = m.filter(x => prima[x.k] !== undefined && x.sotto > prima[x.k]);
+            if (raggiunti.length && !cresce.aperta) cima.append(crea('span', 'novita', 'Traguardo raggiunto: ' + raggiunti.map(x => numero(x.sotto) + ' ' + x.nome.toLowerCase()).join(', ')));
+            if (cresce.aperta) segnaVisto({ traguardi: ora });
+            else if (m.some(x => prima[x.k] === undefined)) segnaVisto({ traguardi: { ...ora, ...prima } });
+            cima.setAttribute('aria-expanded', cresce.aperta);
+            cima.onclick = () => { cresce.aperta = !cresce.aperta; cresce.voce = null; cresce.quanti = 7; disegnaCrescita(); };
+            box.append(cima);
+            if (!cresce.aperta) return;
+            m.forEach(x => {
+                const riga = crea('div', 'meta'), su = crea('div'), giu = crea('div'), linea = crea('i');
+                su.append(crea('span', '', x.nome), crea('b', '', numero(x.n)));
+                linea.style.setProperty('--fatto', Math.max(2, x.fatto * 100) + '%');
+                giu.append(crea('small', '', '+' + numero(x.nuove) + ' ' + x.quando), crea('small', '', 'mancano ' + numero(x.meta - x.n) + ' per ' + numero(x.meta)));
+                riga.append(su, linea, giu);
+                box.append(riga);
+            });
+            VOCI_CRESCE.forEach(([k, nome, serve, contenuto]) => {
+                if (!serve()) return;
+                const voce = crea('div', 'voce'), testa = crea('button', 'voce-cima', nome), si = cresce.voce === k;
+                testa.setAttribute('aria-expanded', si);
+                testa.onclick = () => { cresce.voce = si ? null : k; cresce.quanti = 7; disegnaCrescita(); };
+                voce.append(testa);
+                if (si) { const corpo = crea('div', 'voce-corpo'); corpo.append(contenuto()); voce.append(corpo); }
+                box.append(voce);
+            });
+        }
         async function caricaCopie() {
             try {
                 copie = await foglio({ azione: 'resoconto' });
@@ -758,6 +904,7 @@
             } catch (e) { if (!chiave) return; }
             disegnaCopie();
             disegnaRegistrazioni();
+            disegnaCrescita();
         }
 
         // ---------- Azioni ----------
@@ -830,6 +977,7 @@
                 mostraStato();
                 controllaDatabase();
                 if (copieAperte) disegnaCopie();
+                disegnaCrescita();
                 const t = document.querySelector('.tendina');
                 // Non disturbare se ha già scelto una base
                 if (t && !t.querySelector('.scelta')) t.ricalcola();
@@ -842,6 +990,8 @@
                 const primaConferma = new Set([...inUscita].filter(c => !partite.has(c)));
                 const cambiata = JSON.stringify(nuove) !== JSON.stringify(richieste);
                 richieste = nuove;
+                // La prima volta non e' una novita'. Quelle finite si dimenticano
+                segnaVisto({ richieste: visto.richieste ? visto.richieste.filter(c => nuove.some(r => r.codice === c)) : nuove.map(r => r.codice) });
                 [...inUscita].forEach(c => { if (!nuove.some(r => r.codice === c) && !primaConferma.has(c)) inUscita.delete(c); });
                 memoria.scrivi('lista', visibili());
                 aggiornando = false;
@@ -919,10 +1069,13 @@
             memoria.togli('chiave');
             memoria.togli('lista');
             memoria.togli('copie');
+            memoria.togli('visto');
+            visto = {};
             richieste = [];
             copie = null;
             copieAperte = false;
             reg.aperte = false;
+            cresce.aperta = false;
             el('pannello').hidden = true;
             el('barra').hidden = true;
             el('porta').hidden = false;
@@ -935,6 +1088,7 @@
             disegna();
             disegnaCopie();
             disegnaRegistrazioni();
+            disegnaCrescita();
             preparaNumerino();
         }
         el('porta').onsubmit = async e => {
