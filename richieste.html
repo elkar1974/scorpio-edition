@@ -195,7 +195,7 @@
 
     <script>
         const INDIRIZZO = 'https://script.google.com/macros/s/AKfycbzwlPLgjXdJuuWqEY22ukf8MhQjFGWPneJZqStG3XGp33UCwvSioF1fGaFw7PWXd_9JQQ/exec';
-        const VERSIONE = 'v101';
+        const VERSIONE = 'v102';
         const SECONDI_ANNULLA = 8;
         const el = id => document.getElementById(id);
         const crea = (tag, classe, testo) => {
@@ -553,7 +553,7 @@
                 }
                 const frase = casella.value.trim();
                 let trovate = frase === r.titolo.trim() ? proponi(r) : cerca(frase);
-                if (!trovate.length && frase === r.titolo.trim()) trovate = cerca(r.titolo + ' ' + r.artista);
+                if (!trovate.length && frase === r.titolo.trim()) trovate = cerca(r.artista === DAL_SITO ? r.titolo : r.titolo + ' ' + r.artista);
                 mostra(trovate);
             };
             casella.oninput = () => { clearTimeout(attesa); attesa = setTimeout(calcola, 250); };
@@ -962,11 +962,12 @@
                 testa.onclick = () => { vuote.riga = si ? null : c.chiave; disegnaCercate(); };
                 riga.append(testa);
                 if (si) {
-                    const dentro = crea('div', 'dentro'), basiSimili = cerca(c.forse || c.testo).slice(0, 5), via = crea('button', 'elimina', 'Non mi interessa');
+                    const dentro = crea('div', 'dentro'), basiSimili = cerca(c.forse || c.testo).slice(0, 5), via = crea('button', 'elimina', 'CANCELLA'), metti = crea('button', 'grande giallo', 'METTI TRA LE RICHIESTE');
                     dentro.append(crea('p', '', basiSimili.length ? 'Basi simili che hai già:' : 'Non hai nessuna base simile: manca davvero.'));
                     basiSimili.forEach(b => dentro.append(crea('div', '', b.titolo + ' – ' + b.artista)));
                     via.onclick = () => scarta(c);
-                    dentro.append(via);
+                    metti.onclick = () => mettiTraRichieste(c);
+                    dentro.append(metti, via);
                     riga.append(dentro);
                 }
                 box.append(riga);
@@ -992,6 +993,40 @@
                 el('barra').hidden = true;
                 rimettila();
                 avvisa('"' + c.testo + '" non è stata tolta. ' + spiega(e));
+                window.scrollTo(0, 0);
+            });
+        }
+        // Una parola cercata diventa una richiesta come le altre: si conferma con la base giusta e finisce tra le arrivate
+        const DAL_SITO = 'Cercata sul sito';
+        function mettiTraRichieste(c) {
+            avvisa('');
+            vuote.tolte.add(c.chiave);
+            vuote.riga = null;
+            disegnaCercate();
+            const rimettila = () => { vuote.tolte.delete(c.chiave); disegnaCercate(); };
+            let codice = null;
+            const salvataggio = foglio({ titolo: c.testo, artista: DAL_SITO, lingua: 'it', v: 89, forza: true }).then(async x => {
+                codice = x.codice;
+                if (visto.richieste) segnaVisto({ richieste: [...visto.richieste, codice] });
+                rimetti({ codice, titolo: c.testo, artista: DAL_SITO, volte: 1 });
+                await foglio({ azione: 'scarta', cercata: c.chiave }).catch(() => {});
+            });
+            mostraBarra('Messa tra le richieste: ' + c.testo, async () => {
+                try {
+                    await salvataggio;
+                    await foglio({ azione: 'elimina', codice });
+                    toglidallaLista(codice);
+                    disegna();
+                    await foglio({ azione: 'scarta', cercata: c.chiave, rimetti: true });
+                    await caricaCopie();
+                } catch (e) { avvisa('Non sono riuscito ad annullare "' + c.testo + '". ' + spiega(e)); }
+                rimettila();
+            });
+            salvataggio.catch(e => {
+                if (codice) return;
+                el('barra').hidden = true;
+                rimettila();
+                avvisa('"' + c.testo + '" non è stata messa tra le richieste. ' + spiega(e));
                 window.scrollTo(0, 0);
             });
         }
