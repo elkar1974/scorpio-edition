@@ -140135,5 +140135,21 @@
         "data": "2026-12-26",
         "categoria": "KARAOKE",
         "song_id": "611752105047615925"
+    },
+    {
+        "titolo": "Just Tell Me Why (Perchè Lo Fai)",
+        "artista": "Dee Dee Bridgewater",
+        "copiaTesto": "Just Tell Me Why [Dee Dee B‍ridgewater * SCORPIO *] (Perchè Lo Fai)",
+        "data": "2026-12-27",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047616969"
+    },
+    {
+        "titolo": "Mercurocromo",
+        "artista": "Francesco Renga",
+        "copiaTesto": "Mercurocromo [Frances‍co Renga * SCORPIO *]",
+        "data": "2026-12-27",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047616974"
     }
 ]
