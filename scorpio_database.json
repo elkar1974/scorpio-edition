@@ -141239,5 +141239,21 @@
         "data": "2026-12-27",
         "categoria": "KARAOKE",
         "song_id": "611752105047624919"
+    },
+    {
+        "titolo": "Drivetime",
+        "artista": "PhD",
+        "copiaTesto": "Drivetime [Phd * SCORPIO EDITION *]",
+        "data": "2026-12-27",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047625367"
+    },
+    {
+        "titolo": "Got To Believe",
+        "artista": "PhD",
+        "copiaTesto": "Got To Believe [Phd * SCORPIO EDITION *]",
+        "data": "2026-12-27",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047625371"
     }
 ]
