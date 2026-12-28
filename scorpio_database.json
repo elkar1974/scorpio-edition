@@ -141257,11 +141257,27 @@
         "song_id": "611752105047625371"
     },
     {
-        "titolo": "I Migliori Anni Della Nostra Vita",
+        "titolo": "I Migliori Anni Della Nostra V",
         "artista": "Renato Zero",
         "copiaTesto": "I Migliori Anni Della Nostra V [Renat‍o Zero * SC *]",
         "data": "2026-12-28",
         "categoria": "KARAOKE",
         "song_id": "611752105047632447"
+    },
+    {
+        "titolo": "Amore, mare, morte",
+        "artista": "Riccardo Cocciante",
+        "copiaTesto": "Amore, mare, morte [Riccardo ‍Cocciante * SC *]",
+        "data": "2026-12-28",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047632528"
+    },
+    {
+        "titolo": "Lady Anima",
+        "artista": "Marcella Bella & Samuele Sartini",
+        "copiaTesto": "Lady Anima [Marcell‍a Bella & Samuele‍ Sartini * SC *]",
+        "data": "2026-12-28",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047632532"
     }
 ]
