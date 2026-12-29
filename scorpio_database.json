@@ -141319,5 +141319,21 @@
         "data": "2026-12-29",
         "categoria": "KARAOKE",
         "song_id": "611752105047640297"
+    },
+    {
+        "titolo": "Delfini",
+        "artista": "Domenico E Massimo Modugno",
+        "copiaTesto": "Delfini [Domenico E Ma‍ssimo Modugno * SCORPIO *]",
+        "data": "2026-12-29",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047640365"
+    },
+    {
+        "titolo": "Per Me E' Importante",
+        "artista": "Tiromancino",
+        "copiaTesto": "Per Me E' Importante [Tirom‍ancino * SCORPIO *]",
+        "data": "2026-12-29",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047640366"
     }
 ]
