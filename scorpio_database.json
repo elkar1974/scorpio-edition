@@ -141287,5 +141287,37 @@
         "data": "2026-12-29",
         "categoria": "KARAOKE",
         "song_id": "611752105047639874"
+    },
+    {
+        "titolo": "Dubbi no",
+        "artista": "Mietta",
+        "copiaTesto": "Dubbi no [Mie‍tta * SCORPIO EDITION *]",
+        "data": "2026-12-29",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047640279"
+    },
+    {
+        "titolo": "Lunedi",
+        "artista": "Fred Bongusto",
+        "copiaTesto": "Lunedi [Fred B‍ongusto * SCORPIO EDITION *]",
+        "data": "2026-12-29",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047640289"
+    },
+    {
+        "titolo": "Supergiovane",
+        "artista": "Elio e le Storie Tese",
+        "copiaTesto": "Supergiovane [Elio E Le ‍Storie Tese * SCORPIO *]",
+        "data": "2026-12-29",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047640293"
+    },
+    {
+        "titolo": "The auditels family",
+        "artista": "Caparezza",
+        "copiaTesto": "The auditels family [Capa‍rezza * SCORPIO *]",
+        "data": "2026-12-29",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047640297"
     }
 ]
