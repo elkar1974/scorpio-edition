@@ -142943,5 +142943,37 @@
         "data": "2026-12-30",
         "categoria": "KARAOKE",
         "song_id": "611752105047651131"
+    },
+    {
+        "titolo": "Canzoni",
+        "artista": "Mietta",
+        "copiaTesto": "Canzoni [Mie‍tta * SCORPIO EDITION *]",
+        "data": "2026-12-30",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047653157"
+    },
+    {
+        "titolo": "La mia generazione",
+        "artista": "Dargen D'Amico",
+        "copiaTesto": "La mia generazione [Dargen ‍D'amico * SCORPIO *]",
+        "data": "2026-12-30",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047653160"
+    },
+    {
+        "titolo": "La mia generazione",
+        "artista": "Renato Zero",
+        "copiaTesto": "La mia generazione [Renat‍o Zero * SCORPIO *]",
+        "data": "2026-12-30",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047653162"
+    },
+    {
+        "titolo": "Please",
+        "artista": "Umberto Tozzi",
+        "copiaTesto": "Please [Umbert‍o Tozzi * SCORPIO EDITION *]",
+        "data": "2026-12-30",
+        "categoria": "KARAOKE",
+        "song_id": "611752105047653165"
     }
 ]
